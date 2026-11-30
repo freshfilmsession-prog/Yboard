@@ -4,7 +4,24 @@
     <title>Yusen · Control de Muelles</title>
     <meta name="theme-color" content="#010b18">
 
-    <script>window.__DRV=/[?&]chk=/.test(location.search)</script>
+    <script>window.__DRV=/[?&]chk=/.test(location.search);
+/* MODO CHÓFER A PRUEBA DE FALLOS: si la URL trae ?chk=, la Control Tower queda oculta desde el primer píxel
+   (clase html.drv). Si el check-in no arranca, se muestra una pantalla de error, nunca la Control Tower. */
+if(window.__DRV){document.documentElement.classList.add('drv');
+window.__dvFail=function(e){try{console.error('[check-in]',e)}catch(_){}
+ try{var L={es:['No se pudo cargar el check-in','Recarga la página o vuelve a escanear el QR. Si sigue fallando, pasa por ventanilla.','Recargar'],
+ en:['Check-in could not be loaded','Reload the page or scan the QR again. If it keeps failing, please come to the office window.','Reload'],
+ pt:['Não foi possível carregar o check-in','Recarregue a página ou leia o QR novamente. Se continuar a falhar, dirija-se ao balcão.','Recarregar'],
+ fr:['Impossible de charger l’enregistrement','Rechargez la page ou scannez à nouveau le QR. Si le problème persiste, présentez-vous au guichet.','Recharger'],
+ ca:['No s’ha pogut carregar el check-in','Recarrega la pàgina o escaneja de nou el QR. Si continua fallant, passa per la finestreta.','Recarregar']};
+ var d=document.getElementById('drv');if(!d){d=document.createElement('div');d.id='drv';document.body.appendChild(d)}
+ var lg=((navigator.language||'es')+'').slice(0,2),ks=Object.keys(L);if(!L[lg])lg='es';ks.splice(ks.indexOf(lg),1);ks.unshift(lg);if(lg!='en'){ks.splice(ks.indexOf('en'),1);ks.splice(1,0,'en')}
+ var m=String((e&&e.message)||e||'').replace(/[<>&"']/g,'').slice(0,120);
+ d.innerHTML='<div style="text-align:center;margin:8vh auto 0;max-width:480px"><div style="font-size:56px">⚠️</div>'+ks.map(function(k,i){return '<div style="'+(i?'margin-top:16px;font-size:14px;color:#8aa1ba':'margin-top:12px;font-size:22px;font-weight:800')+'"><div>'+L[k][0]+'</div>'+(i<2?'<div style="font-size:'+(i?14:16)+'px;font-weight:400;margin-top:6px;line-height:1.4">'+L[k][1]+'</div>':'')+'</div>'}).join('')+'<button onclick="location.reload()" style="margin-top:24px;width:100%;padding:18px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:#ff7a1a;color:#fff">'+L[ks[0]][2]+'</button><div style="margin-top:18px;font-size:11px;color:#46607a;word-break:break-all">'+m+'</div></div>'}
+ catch(x){try{document.body.innerHTML='<div id="drv" style="padding:24px;color:#fff">Check-in error · Reload / Recarga</div>'}catch(_){}}};
+/* vigilante: si tras cargar la página no hay pantalla de chófer con contenido, mostrar el error */
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var d=document.getElementById('drv');if(!d||!d.firstChild)window.__dvFail('arranque no completado')},1500)})}</script>
+<style>html.drv,html.drv body{background:#010b18!important}html.drv body>*:not(#drv):not(#pm-ov){display:none!important}</style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
 
@@ -2524,6 +2541,10 @@ window.chkQR=function(){if(!fbUrl||!salaActiva)return showToast('⚠ Entra en un
  _chkE=0;openModal('modal-chkqr');chkQRdraw();clearInterval(window._chkT);window._chkT=setInterval(chkQRdraw,1e3)};
 /* --- lado chófer (móvil) --- */
 if(!window.__DRV)return;
+try{
+/* almacenamiento a prueba de bloqueos (navegadores integrados, modo privado, cookies desactivadas): si falla, usa memoria */
+const _dvStore=n=>{let s=null;try{s=window[n];s.getItem('__t')}catch(e){s=null}const m={};return{getItem:k=>{try{if(s)return s.getItem(k)}catch(e){}return k in m?m[k]:null},setItem:(k,v)=>{try{if(s){s.setItem(k,v);return}}catch(e){}m[k]=String(v)},removeItem:k=>{try{if(s){s.removeItem(k);return}}catch(e){}delete m[k]}}};
+const sessionStorage=_dvStore('sessionStorage'),localStorage=_dvStore('localStorage');
 const sala=Q.get('chk'),fb=(Q.get('fb')||'').replace(/\/+$/,''),EXP=+Q.get('e')||0,WIN=3e5,MAXR=3,T0=(()=>{let v=+sessionStorage.getItem('yb_s_'+sala);const nv=(performance.getEntriesByType('navigation')[0]||{}).type;if(!v||nv==='navigate'){v=Date.now();sessionStorage.setItem('yb_s_'+sala,v);sessionStorage.removeItem('yb_done_'+sala);sessionStorage.removeItem('yb_den_'+sala)}return v})(),stale=EXP&&T0>EXP,dead=()=>Date.now()>T0+WIN,root=document.createElement('div');root.id='drv';document.body.appendChild(root);
 const K='t cli op d c ag mat merc b p kg nm tel go ok wait pass again exp tmo wq ah nx how dir sd sc fd fc ty cz ent wn dn rq ns'.split(' '),
 TR={es:['Check-in de llegada','Cliente','Operación','↓ Descarga','↑ Carga','Agencia / Transportista','Matrícula','Pedido / Referencia / Mercancía','Bultos','Pallets','Peso (Kg)','Tu nombre (opcional)','Teléfono (opcional)','Registrar llegada','Llegada registrada. Espera indicaciones en ventanilla.','En espera de muelle…','Pase al muelle','Nuevo registro','Este QR no es válido o ha caducado. Solicite un QR nuevo en recepción para iniciar el registro.','Tiempo agotado (5 min). Escanea de nuevo el QR para registrar otra llegada.','Muelle asignado. Espera tu turno.','Vehículos delante de ti','Justo delante','Cómo llegar','Entre los 2 parkings hay un pasillo estrecho. Sitúese delante de la primera puerta azul grande.','¡Se inició la descarga!','¡Se inició la carga!','Se finalizó la descarga. Pase a recoger los papeles por la oficina. Gracias por su visita.','Se finalizó la carga. Pase a recoger los papeles por la oficina. Gracias por su visita.','Gracias por confiar en Yusen Logistics','Es obligatorio utilizar los calzos para las ruedas.','Entendido','El proceso ha comenzado. Asegúrese de que los calzos de las ruedas están colocados y no mueva el camión hasta que el proceso haya finalizado.','Se te ha denegado el acceso. Ponte en contacto en ventanilla para más detalles.','Matrícula y agencia obligatorias','No se pudo enviar'],
@@ -2613,6 +2634,7 @@ setInterval(async()=>{if(!S.key)return;try{const r=await fetch(`${fb}/chk/${enco
 draw();
 (async()=>{if(S.key){try{const r=await fetch(`${fb}/chk/${encodeURIComponent(sala)}/${S.key}.json`);if(r.ok){const x=await r.json();if(!x||x.ps=='fin'){localStorage.removeItem('yb_chk_'+sala);S.key=null;S.st=null;S.done=0;draw();return}S.st=x;draw()}}catch(e){}watch()}})();
 let _d=0;setInterval(()=>{if(dead()&&!_d){_d=1;draw()}},3e3);
+}catch(e){(window.__dvFail||function(){})(e)}
 })();
 
 </script>

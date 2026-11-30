@@ -1344,7 +1344,7 @@ function showToast(msg) {
 }
 function fmt(d)        { return d ? new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '—'; }
 function mins(a,b)     { return Math.floor((new Date(b)-new Date(a))/60000); }
-function minsSince(d)  { return Math.floor((Date.now()-new Date(d))/60000); }
+function minsSince(d)  { return Math.max(0, Math.floor((Date.now()-new Date(d))/60000)); }
 function fmtMin(m)     { return m>=60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m} min`; }
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
@@ -1403,7 +1403,7 @@ function renderPizarra() {
             else if (percent >= 70) { barColor = 'var(--yellow)'; }
 
             // Reloj grande: hh:mm:ss desde t_llegada
-            const elapsedSec = Math.floor((Date.now() - new Date(c.t_llegada)) / 1000);
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(c.t_llegada)) / 1000));
             const hh = String(Math.floor(elapsedSec / 3600)).padStart(2,'0');
             const mm = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2,'0');
             const ss = String(elapsedSec % 60).padStart(2,'0');
@@ -1595,7 +1595,7 @@ function finalizarAsignacionMuelle() {
         id:Date.now(), proyecto:c.proyecto, agencia:c.agencia, matricula:c.matricula,
         merc:c.merc, tipo:c.tipo, bultos:c.bultos, pallets:c.pallets, kg:c.kg,
         fecha:isoLocal(hoy), mes:isoLocal(hoy).substring(0,7),
-        t_llegada:(c.t_chk?new Date(c.t_chk):hoy), t_inicio:null, estado:'espera', comentario:'', chofer:c.chofer||'', tel:c.tel||'', chkKey:c.chkKey||null
+        t_llegada:((c.t_chk && new Date(c.t_chk) <= hoy) ? new Date(c.t_chk) : hoy), t_inicio:null, estado:'espera', comentario:'', chofer:c.chofer||'', tel:c.tel||'', chkKey:c.chkKey||null
     };
     dbMuelles[mu].push(camion);
     if (c.chkKey) chkAssign(c.chkKey, mu);

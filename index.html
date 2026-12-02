@@ -757,7 +757,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #drv .dc{text-align:center;margin-top:30px}#drv .pl{display:inline-block;background:#f4f4f0;color:#111;border-left:14px solid #1a3a8a;border-radius:8px;padding:2px 16px;font-size:34px;font-weight:900;letter-spacing:.06em;margin-bottom:20px}#drv .go{font-weight:800;font-size:20px;color:#2ecc71}#drv .bg{font-size:120px;font-weight:900;color:#2ecc71;line-height:1.1}
 
 </style>
-<style>#drv .fb{margin:26px auto 0;max-width:420px;background:#10283f;border:1px solid #1d3b58;border-radius:16px;padding:16px;text-align:center}#drv .fbt{font-size:18px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.3}#drv .fbs{display:flex;justify-content:center;gap:4px;margin-bottom:12px}#drv .fbs button{background:none;border:0;font-size:46px;line-height:1;color:#3b546d;padding:0 2px}#drv .fbs button.on{color:#f59e0b}#drv .fb textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #1d3b58;background:#0b1e36;color:#fff;font-size:16px;padding:10px;font-family:inherit;resize:none}#drv .fb .bt{margin-top:12px;padding:14px;font-size:17px}</style></head>
+<style>#drv .fb{margin:26px auto 0;max-width:420px;background:#10283f;border:1px solid #1d3b58;border-radius:16px;padding:16px;text-align:center}#drv .fbt{font-size:18px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.3}#drv .fbs{display:flex;justify-content:center;gap:4px;margin-bottom:12px}#drv .fbs button{background:none;border:0;font-size:46px;line-height:1;color:#3b546d;padding:0 2px}#drv .fbs button.on{color:#f59e0b}#drv .fb textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #1d3b58;background:#0b1e36;color:#fff;font-size:16px;padding:10px;font-family:inherit;resize:none}#drv .fb .bt{margin-top:12px;padding:14px;font-size:17px}</style><style>
+#drv{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#drv.frm{padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+#drv.frm .lg{margin:0}
+#drv .dvf h1{font-size:20px;margin:6px auto 0;line-height:1.2}
+#drv .dvf label{font-size:11px;margin:8px auto 3px;margin:clamp(4px,1.3vh,10px) auto 3px;margin:clamp(4px,1.3dvh,10px) auto 3px}
+#drv .dvf input,#drv .dvf select{font-size:16px;padding:11px 12px;padding:clamp(8px,1.6vh,13px) 12px;padding:clamp(8px,1.6dvh,13px) 12px;border-radius:10px}
+#drv .dvf .sg button{padding:11px;padding:clamp(8px,1.6vh,13px);padding:clamp(8px,1.6dvh,13px);font-size:15px;border-radius:12px}
+#drv .dvf .bt{margin-top:14px;margin-top:clamp(10px,2.2vh,18px);margin-top:clamp(10px,2.2dvh,18px);padding:15px;font-size:17px}
+#drv .lg button{padding:5px 10px}
+@media (max-height:600px){#drv .dvf h1{font-size:17px;margin-top:2px}#drv .dvf label{font-size:10px;margin-top:4px}#drv .dvf input,#drv .dvf select{padding:7px 10px}#drv .dvf .sg button{padding:7px}#drv .dvf .bt{margin-top:8px;padding:12px}}
+</style></head>
 <body>
 
 <header>
@@ -2611,18 +2622,18 @@ function draw(){document.documentElement.lang=S.lang;wl();if(S.st&&S.st.den&&!S.
  {const np=S.st&&S.st.muelle?(+S.st.pos||0):-1;if(np!==S._lp){if(S._lp!==undefined&&np>=0&&(np===0||S._lp<0)){S.alert=1;beep();navigator.vibrate&&navigator.vibrate([300,150,300]);const m=S.st.muelle;if(np===0)vzSay(m==5?T('dir'):T('pass')+' '+m,T('cz'));else vzSay(T('wq'),T('cz'))}S._lp=np}}
  {const m=S.st&&S.st.msg;if(S.key&&m&&m.id&&m.id!=S.msgShown&&String(m.id)!==localStorage.getItem('yb_msg_'+S.key)){S.msgShown=m.id;S.showMsg=m;try{beep();navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}if(m.q)vzSay(dvMsgTxt(m))}}
  if(!S.lo&&!S.key&&!S.denied&&!S.done&&!sessionStorage.getItem('yb_den_'+sala)&&!sessionStorage.getItem('yb_done_'+sala)){root.innerHTML=dvPick();return}
- const lg=Object.keys(TR).map(l=>`<button class="${l==S.lang?'on':''}" onclick="dvLang('${l}')">${l.toUpperCase()}</button>`).join('')+vzBtns();let h;
+ const lg=Object.keys(TR).map(l=>`<button class="${l==S.lang?'on':''}" onclick="dvLang('${l}')">${l.toUpperCase()}</button>`).join('')+vzBtns();let h,fm=0;
  if(S.denied||sessionStorage.getItem('yb_den_'+sala))h=dvDenied();
  else if(S.done||sessionStorage.getItem('yb_done_'+sala))h=dvThanks();
  else if(S.key&&S.st&&S.st.ps=='fin')h=dvFin();
  else if(S.key){const s=S.st||{};h=`<div class="dc"><div class="pl">${esc(s.matricula||'')}</div>${s.muelle?dvDock(s):`<p>${T('wait')}</p>`}</div>`}
  else if(stale||dead())h=`<div class="dc"><p style="font-size:20px;line-height:1.4">⏱ ${T(stale?'exp':'tmo')}</p></div>`
- else h=`<h1>${T('t')}</h1><label>${T('cli')}</label><select onchange="DV.cli=this.value">${LISTA_PROYECTOS.map(c=>`<option ${c==S.cli?'selected':''}>${esc(c)}</option>`).join('')}</select><label>${T('op')}</label><div class="sg"><button class="${S.tipo=='DESCARGA'?'on':''}" onclick="DV.tipo='DESCARGA';dvDraw()">${T('d')}</button><button class="${S.tipo=='CARGA'?'on':''}" onclick="DV.tipo='CARGA';dvDraw()">${T('c')}</button></div>${fld('ag',T('ag'))}${fld('mat',T('mat'),'style="font-size:26px;font-weight:800;text-align:center;text-transform:uppercase" autocapitalize=characters autocomplete=off')}${fld('merc',T('merc'))}<div class="g3"><div>${fld('b',T('b'),'type=number inputmode=numeric')}</div><div>${fld('p',T('p'),'type=number inputmode=numeric')}</div><div>${fld('kg',T('kg'),'type=number inputmode=decimal')}</div></div>${fld('nm',T('nm'))}${fld('tel',T('tel'),'type=tel inputmode=tel')}<button class="bt" onclick="dvGo()">${T('go')}</button>`;
- root.innerHTML=`<div class="lg">${lg}</div>`+h+(S.alert&&S.key&&S.st&&S.st.muelle&&S.st.ps!='fin'?dvAlert():'')+(S.showMsg&&S.key?dvMsg():'')}
+ else{fm=1;h=`<div class="dvf"><h1>${T('t')}</h1><label>${T('cli')}</label><select onchange="DV.cli=this.value">${LISTA_PROYECTOS.map(c=>`<option ${c==S.cli?'selected':''}>${esc(c)}</option>`).join('')}</select><label>${T('op')}</label><div class="sg"><button class="${S.tipo=='DESCARGA'?'on':''}" onclick="DV.tipo='DESCARGA';dvDraw()">${T('d')}</button><button class="${S.tipo=='CARGA'?'on':''}" onclick="DV.tipo='CARGA';dvDraw()">${T('c')}</button></div>${fld('ag',T('ag'))}${fld('mat',T('mat'),'style="font-size:24px;font-weight:800;text-align:center;text-transform:uppercase" autocapitalize=characters autocomplete=off')}${fld('merc',T('merc'))}<div class="g3"><div>${fld('b',T('b'),'type=number inputmode=numeric')}</div><div>${fld('p',T('p'),'type=number inputmode=numeric')}</div><div>${fld('kg',T('kg'),'type=number inputmode=decimal')}</div></div><button class="bt" onclick="dvGo()">${T('go')}</button></div>`}
+ root.className=fm?'frm':'';root.innerHTML=`<div class="lg">${lg}</div>`+h+(S.alert&&S.key&&S.st&&S.st.muelle&&S.st.ps!='fin'?dvAlert():'')+(S.showMsg&&S.key?dvMsg():'')}
 window.dvDraw=draw;
 window.dvGo=async()=>{vzUn();if(stale||dead()||S.n>=MAXR)return draw();if(!S.mat.trim()||!S.ag.trim())return alert(T('rq'));
- const o={t:{".sv":"timestamp"},td:Date.now(),proyecto:S.cli,tipo:S.tipo,agencia:S.ag.trim(),matricula:S.mat.trim().toUpperCase(),merc:S.merc.trim(),bultos:+S.b||0,pallets:+S.p||0,kg:+S.kg||0,chofer:S.nm.trim(),tel:S.tel.trim()};
- try{const r=await fetch(`${fb}/chk/${encodeURIComponent(sala)}.json`,{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw new Error('HTTP '+r.status);S.key=(await r.json()).name;S.st=Object.assign({},o,{t:Date.now()});S.n=(S.n||0)+1;['ag','nm','tel'].forEach(k=>localStorage.setItem('yb_'+k,S[k]));localStorage.setItem('yb_chk_'+sala,S.key);watch();draw()}catch(e){alert(T('ns')+' ('+(e&&e.message?e.message:e)+')')}};
+ const o={t:{".sv":"timestamp"},td:Date.now(),proyecto:S.cli,tipo:S.tipo,agencia:S.ag.trim(),matricula:S.mat.trim().toUpperCase(),merc:S.merc.trim(),bultos:+S.b||0,pallets:+S.p||0,kg:+S.kg||0};
+ try{const r=await fetch(`${fb}/chk/${encodeURIComponent(sala)}.json`,{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw new Error('HTTP '+r.status);S.key=(await r.json()).name;S.st=Object.assign({},o,{t:Date.now()});S.n=(S.n||0)+1;['ag'].forEach(k=>localStorage.setItem('yb_'+k,S[k]));localStorage.setItem('yb_chk_'+sala,S.key);watch();draw()}catch(e){alert(T('ns')+' ('+(e&&e.message?e.message:e)+')')}};
 window.dvNew=()=>{localStorage.removeItem('yb_chk_'+sala);S.key=null;S.st=null;S.mat='';S.merc='';S.b=S.p=S.kg='';if(S.es){S.es.close();S.es=null}draw()};
 function watch(){if(!S.key)return;if(S.es)S.es.close();S.es=new EventSource(`${fb}/chk/${encodeURIComponent(sala)}/${S.key}.json`);
  const h=(e,m)=>{let x;try{x=JSON.parse(e.data)}catch(_){return}const had=S.st&&S.st.muelle;

@@ -4958,7 +4958,7 @@ var PH=["Empieza la cuenta atrás: ¡a decorar!", "Una estrella para guiar cada 
 function xmas(){var d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)}
 function avPush(){AV.t=Date.now();avSave();try{broadcastState()}catch(e){}}
 window.__advGet=function(){return{y:new Date().getFullYear(),t:AV.t||0,p:AV.p,g:AV.g}};
-window.__advSet=function(o){if(!o||o.y!==new Date().getFullYear())return;var gg;for(gg in(o.g||{}))if(o.g[gg]&&!AV.g[gg]){AV.g[gg]=1;avSave()}if(!(o.t>(AV.t||0)))return;var n={},i,q=o.p||{};for(i in q)if(q[i]&&q[i].length===2)n[i]=[+q[i][0],+q[i][1]];AV.p=n;AV.t=o.t;avSave();decoOrn();avRender()};
+window.__advSet=function(o){if(!o||o.y!==new Date().getFullYear())return;var gg;for(gg in(o.g||{}))if(o.g[gg]&&!AV.g[gg]){AV.g[gg]=1;avSave()}if(!(o.t>(AV.t||0)))return;var n={},i,q=o.p||{};for(i in q)if(q[i]&&q[i].length>=2&&isFinite(q[i][0])&&isFinite(q[i][1]))n[i]=[+q[i][0],+q[i][1],+q[i][2]||1,+q[i][3]||0];AV.p=n;AV.t=o.t;avSave();decoOrn();avRender()};
 function decoBurst(x,y){var k,e;ting([1760],.06);for(k=0;k<8;k++){e=document.createElement('i');e.className='xd-sp';e.textContent=k%2?'✨':'⭐';e.style.cssText='left:'+x+'px;top:'+(y+60)+'px;--dx:'+((k-3.5)*14)+'px;--dy:'+(-30-Math.random()*50)+'px;animation-delay:'+k*.05+'s';dEl.appendChild(e);setTimeout(function(el){el.remove()},1700,e)}}
 function avPng(){var d=avDay(),o='',i,q,svg,im=new Image(),y=new Date().getFullYear();
  for(i in AV.p){if(!avUn(+i))continue;o+=ornG(i,AV.p[i])}

@@ -984,7 +984,7 @@ html.drv body>#oos{display:flex!important}
   <div class="bd">⏸ Temporalmente fuera de servicio</div>
   <p>Esta aplicación está <b>temporalmente fuera de servicio</b>.</p>
   <div class="ok">✅ <b>El test se realizó de manera exitosa.</b><br>Ahora queda a la espera de <b>valoración y aprobación</b>.</div>
-  <div class="th">💛 <em>¡Muchas gracias</em> a todas las personas que la testearon, la pusieron a prueba y contribuyeron a mejorar la experiencia! Vuestra ayuda ha hecho esta app mucho mejor.</div>
+  <div class="th">💛 <em>¡Muchas gracias</em> a todas las personas que la resetearon, la pusieron a prueba y contribuyeron a mejorar la experiencia! Vuestra ayuda ha hecho esta app mucho mejor.</div>
  </div>
  <input id="oos-k" type="text" name="oos-k" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="done">
 </div>
@@ -3914,6 +3914,23 @@ renderPizarra();
 </script>
 
 
+<!-- ═══════ Desplazamiento con la rueda en TODAS las ventanas (listados y fotos) ═══════ -->
+<style>
+@media screen and (min-width:901px){
+  /* la pantalla entera es la zona de scroll: si una ventana es más alta que la pantalla, se desplaza con la rueda
+     (antes quedaba centrada y recortada arriba y abajo). Si cabe, se ve igual que siempre. */
+  .modal-overlay{overflow-y:auto;overscroll-behavior:contain;padding:2vh 0}
+  .modal-overlay>.modal-box{margin:auto}
+  /* listados y visores de fotos: cabecera fija para poder cerrar sin volver arriba */
+  #modal-rslist>.modal-box,#modal-rsfoto>.modal-box,#modal-cglist>.modal-box,#modal-cgview>.modal-box,#modal-cartas>.modal-box,#modal-dvlist>.modal-box{overflow:visible}
+  #modal-rslist .modal-header,#modal-rsfoto .modal-header,#modal-cglist .modal-header,#modal-cgview .modal-header,#modal-cartas .modal-header,#modal-dvlist .modal-header{position:sticky;top:-2vh;z-index:5;margin:-28px -28px 16px;padding:22px 28px 12px;background:#080f22;border-bottom:1px solid var(--border-w);border-radius:20px 20px 0 0}
+  #modal-rsfoto>.modal-box,#modal-cgview>.modal-box{max-width:900px}
+}
+/* fotos de reservas y de cargas: cada una cabe en pantalla y se pasa con la rueda */
+#rsf-body img,#cgv-body img{display:block;margin:0 auto 6px!important;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);object-fit:contain}
+#rsf-body img+img,#cgv-body div+img{margin-top:14px!important}
+</style>
+
 <!-- ═══════ DEVANNING · informe de contenedores (solo oficina / Control Tower) ═══════ -->
 <style>
 .dv-btn{flex:1 1 100%!important;background:rgba(56,189,248,.12)!important;border-color:rgba(56,189,248,.5)!important;color:#7dd3fc!important}
@@ -3933,8 +3950,13 @@ renderPizarra();
 
 /* formulario del informe */
 #modal-dv .modal-box{max-width:780px;max-height:94dvh;overflow-y:auto}
-#modal-dvlist .modal-box{max-width:840px;max-height:94dvh;overflow-y:auto}
-#modal-dvfoto .modal-box{max-width:760px;max-height:94dvh;overflow-y:auto}
+#modal-dvlist .modal-box{max-width:840px}
+/* visor de fotos: toda la pantalla se desplaza con la rueda (no solo la caja central) */
+#modal-dvfoto{align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-snap-type:y proximity;-webkit-overflow-scrolling:touch;outline:0;background:rgba(0,6,16,.97)}
+#modal-dvfoto.open{display:block}
+.dv-lbh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(0,6,16,.94);border-bottom:1px solid var(--border-w);color:var(--text);font-size:13px;font-weight:700}
+.dv-lbh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-lbh button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border-w);background:rgba(255,255,255,.08);color:var(--text);font-weight:800;cursor:pointer}
 .dv-who{font-size:12px;color:var(--text2);margin-bottom:6px}
 .dv-sec{margin:20px 0 10px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#7dd3fc;font-weight:800;display:flex;align-items:center;gap:8px}
 .dv-sec::after{content:'';flex:1;height:1px;background:rgba(56,189,248,.25)}
@@ -3990,8 +4012,10 @@ renderPizarra();
 .dv-tabs button,.dv-tabs select{background:rgba(255,255,255,.06);border:1px solid var(--border-w);color:var(--text);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:12px}
 .dv-rb{display:flex;gap:6px;flex-direction:column}
 .dv-row b{font-weight:800}
-#dvv-body figure{margin:0 0 14px}#dvv-body img{max-width:100%;border-radius:10px;display:block}#dvv-body figcaption{font-size:11px;color:var(--text2);margin-top:3px}
-.dvv-h{font-size:12px;margin-bottom:10px;color:var(--text2)}
+#dvv-body{max-width:1100px;margin:0 auto;padding:14px 12px calc(30px + env(safe-area-inset-bottom));color:var(--text2)}
+#dvv-body figure{margin:0 0 22px;text-align:center;scroll-snap-align:center;scroll-margin-top:70px}
+#dvv-body img{display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#dvv-body figcaption{font-size:12px;color:var(--text2);margin-top:6px}
 </style>
 
 <script>
@@ -4013,6 +4037,13 @@ const hasN=v=>v!==''&&v!=null&&!isNaN(parseFloat(String(v).replace(',','.')));
 const rd=v=>Math.round(v*1000)/1000;
 const YNT={y:'Sí',n:'No','':''};
 let _t=null,_ls=[],_ph=[],_yn={},_man={},_dirty=false,_at=null,_L=[],_loc={};
+
+/* visores de fotos de reservas y cargas: clic fuera o Esc para cerrar */
+['modal-rsfoto','modal-cgview'].forEach(id=>{const V=g(id);if(V)V.addEventListener('click',e=>{if(e.target===V)closeModal(id);});});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  for(const id of ['modal-rsfoto','modal-cgview']){const V=g(id);if(V&&V.classList.contains('open')){e.preventDefault();closeModal(id);return;}}
+});
 
 /* ═══ búsqueda de camiones / contenedores ═══ */
 function dvFind(id){
@@ -4119,17 +4150,17 @@ const _pi=prepararInbound;
 prepararInbound=function(){
   const want=!!(g('in-cont')&&g('in-cont').checked&&g('in-tipo').value==='DESCARGA'),before=pendingCamion;
   _pi.apply(this,arguments);
-  if(pendingCamion&&pendingCamion!==before){pendingCamion.cont=want;if(g('in-cont')){g('in-cont').checked=false;contRefresh('in','in-tipo');}}
+  if(pendingCamion&&pendingCamion!==before){pendingCamion.cont=want;syncInb();if(g('in-cont')){g('in-cont').checked=false;contRefresh('in','in-tipo');}}
 };
 /* · Inbound (paso común: nueva llegada, check-in de previsión, bandeja QR) */
 const inbG=g('inbound-muelle')&&g('inbound-muelle').closest('.form-group');
 if(inbG){inbG.insertAdjacentHTML('beforebegin',contBox('inb',false));
   g('inb-cont').addEventListener('change',()=>{if(pendingCamion)pendingCamion.cont=g('inb-cont').checked;});}
-const _ai=abrirInbound;
-abrirInbound=function(){
-  _ai.apply(this,arguments);
+function syncInb(){
   try{if(!pendingCamion||!g('inb-dvw'))return;const isD=pendingCamion.tipo==='DESCARGA';g('inb-dvw').style.display=isD?'':'none';g('inb-cont').checked=isD&&!!pendingCamion.cont;}catch(_){}
-};
+}
+const _ai=abrirInbound;
+abrirInbound=function(){_ai.apply(this,arguments);syncInb();};
 const _fa=finalizarAsignacionMuelle;
 finalizarAsignacionMuelle=function(){
   const pc=pendingCamion,want=!!(pc&&pc.cont&&pc.tipo==='DESCARGA'),mu=parseInt(g('inbound-muelle').value),n0=(dbMuelles[mu]||[]).length;
@@ -4263,9 +4294,9 @@ document.body.insertAdjacentHTML('beforeend',`
 <div id="dvl-body"></div>
 </div></div>
 
-<div class="modal-overlay" id="modal-dvfoto" style="z-index:1250"><div class="modal-box">
-<div class="modal-header"><div class="modal-title-w"><div class="modal-title">Fotos del <em>devanning</em></div></div><button class="btn-close" onclick="closeModal('modal-dvfoto')">✕</button></div>
-<div id="dvv-body" style="color:var(--text2)"></div></div></div>
+<div class="modal-overlay" id="modal-dvfoto" tabindex="-1" style="z-index:1250">
+<div class="dv-lbh"><span id="dvv-t">Fotos del devanning</span><button type="button" onclick="closeModal('modal-dvfoto')">✕ Cerrar</button></div>
+<div id="dvv-body"></div></div>
 `);
 
 /* ═══ líneas de producto ═══ */
@@ -4363,14 +4394,33 @@ window.dvQuitarFoto=function(i){
   dvPhotos();dvTouch(true);
 };
 window.dvVer=async function(id,idx){
-  const B=g('dvv-body');B.textContent='Cargando…';openModal('modal-dvfoto');
+  if(id===_t&&_dirty)dvFlush();
+  const V=g('modal-dvfoto'),B=g('dvv-body');B.textContent='Cargando…';g('dvv-t').textContent='Fotos del devanning';
+  openModal('modal-dvfoto');V.scrollTop=0;try{V.focus({preventScroll:true});}catch(_){}
   const f=dvFind(id),d=f&&f.c.dv,F=(d&&d.fotos)||[];
   if(!F.length){B.textContent='Este informe no tiene fotos.';return;}
   const D=await Promise.all(F.map(dvFotoData));
   if(!D.some(Boolean)){B.textContent=X.canFoto()?'Las fotos no están disponibles todavía (puede que estén pendientes de subir desde el equipo que las hizo).':'No se pudieron cargar (¿sin conexión a la nube?).';return;}
-  B.innerHTML='<div class="dvv-h">'+esc(d.cnt||'—')+' · '+esc(f.c.proyecto)+' · '+esc(f.c.agencia)+'</div>'+D.map((x,i)=>x?'<figure id="dvv'+i+'"><img src="'+x+'"><figcaption>'+(i+1)+'. '+esc(F[i].l||'')+(F[i].t?' · '+fdt(F[i].t):'')+'</figcaption></figure>':'<p>Foto '+(i+1)+' no disponible</p>').join('');
-  if(idx>0){const e=g('dvv'+idx);if(e)e.scrollIntoView();}
+  g('dvv-t').textContent=(d.cnt||'—')+' · '+(f.c.proyecto||'')+' · '+(f.c.agencia||'')+' · '+F.length+' foto'+(F.length==1?'':'s')+' — rueda del ratón para pasar de una a otra';
+  B.innerHTML=D.map((x,i)=>x?'<figure id="dvv'+i+'"><img src="'+x+'" alt=""><figcaption>'+(i+1)+'/'+F.length+' · '+esc(F[i].l||'')+(F[i].t?' · '+esc(fdt(F[i].t)):'')+'</figcaption></figure>':'<figure id="dvv'+i+'"><p>Foto '+(i+1)+' no disponible</p></figure>').join('');
+  await Promise.all([...B.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0));
+  if(idx>0){const e=g('dvv'+idx);if(e)e.scrollIntoView({block:'center'});}
 };
+(function(){
+  const V=g('modal-dvfoto');
+  /* clic fuera de la foto = cerrar (como un visor normal) */
+  V.addEventListener('click',e=>{const t=e.target;if(t===V||t.id==='dvv-body'||t.tagName==='FIGURE')closeModal('modal-dvfoto');});
+  /* teclado: Esc cierra · flechas pasan de foto en foto */
+  document.addEventListener('keydown',e=>{
+    if(!V.classList.contains('open'))return;
+    if(e.key==='Escape'){e.preventDefault();closeModal('modal-dvfoto');return;}
+    const dir=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:(e.key==='ArrowUp'||e.key==='ArrowLeft')?-1:0;if(!dir)return;
+    const F=[...V.querySelectorAll('figure')];if(!F.length)return;e.preventDefault();
+    const mid=V.getBoundingClientRect().top+V.clientHeight/2;let cur=0,best=1e9;
+    F.forEach((f,i)=>{const r=f.getBoundingClientRect(),dd=Math.abs(r.top+r.height/2-mid);if(dd<best){best=dd;cur=i;}});
+    const n=Math.max(0,Math.min(F.length-1,cur+dir));F[n].scrollIntoView({block:'center',behavior:'smooth'});
+  });
+})();
 
 /* ═══ abrir / rellenar / recoger el formulario ═══ */
 function dvDefaults(c){
@@ -4578,7 +4628,7 @@ const LB={
  es:{ttl:'INFORME DE DEVANNING / GRN',wh:'Almacén',whv:'Yusen Logistics France – Iberia',cus:'Cliente',cno:'Nº de contenedor',cty:'Tipo de contenedor',bk:'Booking / Referencia',sl:'Nº de precinto',vs:'Buque / Viaje',ar:'Fecha de llegada',dd:'Fecha de devanning',st:'Hora inicio descarga',en:'Hora fin descarga',su:'Supervisor / Personal',cr:'Mercancía recibida',si:'Precinto íntegro',ed:'Daño externo',fl:'Estado del suelo',rm:'Observaciones',tc:'Total cartones recibidos',tp:'Total pallets recibidos',sku:'SKU / Código',de:'Descripción',qo:'Cant. pedida',qr:'Cant. recibida',qd:'Cant. dañada / faltante / exceso',no:'Notas',dc:'Discrepancias / Daños / Excesos',dm:'Dañado',ms:'Faltante',ov:'Exceso',y:'Sí',n:'No',dt:'Fecha',pb:'Elaborado por',cb:'Revisado por',sg:'Firma',ph:'Registro fotográfico',tot:'Total',D:'Dañ',M:'Falt',O:'Exc',gen:'Documento generado el',ref:'Ref.',tr:'Camión'}
 };
 function dvHTML(L,imgs,lg){
-  const T=LB[lg]||LB.en,bx=on=>'<span class="bx'+(on?' on':'')+'"></span>',yn=v=>bx(v==='y')+T.y+'&nbsp;&nbsp;&nbsp;'+bx(v==='n')+T.n,e=s=>esc(s==null?'':s),dash=s=>s?e(s):'&nbsp;';
+  const T=LB[lg]||LB.en,bx=on=>'<svg class="bx" viewBox="0 0 12 12" aria-hidden="true"><rect x=".6" y=".6" width="10.8" height="10.8" fill="none" stroke="#000" stroke-width="1.1"/>'+(on?'<path d="M2.7 2.7L9.3 9.3M9.3 2.7L2.7 9.3" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>':'')+'</svg>',yn=v=>bx(v==='y')+T.y+'&nbsp;&nbsp;&nbsp;'+bx(v==='n')+T.n,e=s=>esc(s==null?'':s),dash=s=>s?e(s):'&nbsp;';
   const pg=(x,i)=>{
     const c=x.c,d=c.dv,I=imgs[i]||[],ls=(d.ls||[]).map(a=>({s:a[0],d:a[1],o:a[2],r:a[3],x:a[4],n:a[5]}));
     let tO=0,tR=0,tX=0,tM=0,tV=0;
@@ -4623,7 +4673,7 @@ function dvHTML(L,imgs,lg){
 <div class="ft">${T.gen} ${e(fdt(Date.now()))}</div>${photos}</section>`;
   };
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${(LB[lg]||LB.en).ttl} · Yusen</title><style>
-@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;font-size:10pt}
+@page{size:A4;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;font-size:10pt}
 section{page-break-after:always}section:last-child{page-break-after:auto}
 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1mm solid #ff7a1a;padding-bottom:3mm}
 .lg{font-weight:900;font-size:15pt}.lg b{background:#ff7a1a;color:#fff;padding:0 7px;border-radius:5px;margin-right:7px}.rf{font-size:8.5pt;color:#666;text-align:right}
@@ -4631,8 +4681,7 @@ h1{font-size:17pt;margin:4mm 0 3mm;letter-spacing:.3px}h2{font-size:11pt;margin:
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:1.7mm 2.4mm;font-size:9.5pt;text-align:left;vertical-align:top}
 table.h th{background:#f0f0f0;width:19%;font-size:8.5pt}table.h td{width:31%}.rm{min-height:12mm;white-space:pre-wrap}
 table.ln th{background:#f0f0f0;font-size:8.5pt;text-align:center}table.ln td.n{text-align:center}table.ln tr{page-break-inside:avoid}table.ln tfoot td{font-weight:700;background:#f7f7f7}table.ln thead{display:table-header-group}
-.bx{display:inline-block;width:3.4mm;height:3.4mm;border:.45mm solid #000;vertical-align:-.7mm;margin-right:1.4mm}
-.bx.on{background:linear-gradient(45deg,transparent 43%,#000 43%,#000 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#000 43%,#000 57%,transparent 57%)}
+.bx{display:inline-block;width:3.8mm;height:3.8mm;vertical-align:-.9mm;margin-right:1.4mm}
 .sg td{height:14mm}.sgn{height:18mm}.ft{margin-top:5mm;font-size:8pt;color:#777;text-align:right}
 .ph{page-break-before:always}.fo{display:flex;flex-wrap:wrap;gap:4mm;margin-top:3mm}.fo figure{margin:0;width:calc(50% - 2mm);page-break-inside:avoid}.fo img{width:100%;max-height:85mm;object-fit:contain;border:1px solid #bbb}.fo figcaption{font-size:8pt;color:#555}.na{color:#777;font-size:9pt}
 </style></head><body>${L.map(pg).join('')}</body></html>`;

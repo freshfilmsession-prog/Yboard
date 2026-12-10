@@ -6489,4 +6489,207 @@ setInterval(function(){if(get()==='auto')apply('auto')},3600000);
 })();
 </script>
 
+
+<!-- ═══ MEJORA HISTÓRICO: navegación, scroll grande, agrupación por día ═══ -->
+<style id="hx-style">
+@media screen {
+  #modal-reporte .modal-box.wide { height: 94vh !important; max-height: 94dvh; max-width: min(1700px, 98vw) !important; padding: 16px 20px 14px !important; }
+  #modal-reporte .modal-header { margin-bottom: 12px; }
+  #modal-reporte .stats-row { margin-bottom: 10px; }
+  #modal-reporte .stat-card { padding: 8px 14px; }
+  #modal-reporte .filter-panel { margin-bottom: 8px; padding: 8px 12px; }
+}
+/* Barra de herramientas del histórico */
+.hx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+.hx-chip { height: 32px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--border-w); color: var(--text2); font: 700 11px var(--sans); letter-spacing: .5px; cursor: pointer; transition: all .15s; }
+.hx-chip:hover { color: var(--text); border-color: var(--border-s); }
+.hx-chip.on { background: var(--orange-g2); border-color: var(--border-s); color: var(--orange); }
+.hx-sp { flex: 1 1 8px; }
+.hx-count { font: 600 11px var(--mono); color: var(--text2); white-space: nowrap; }
+.hx-count b { color: var(--orange); }
+.hx-sel { height: 32px; padding: 0 10px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid var(--border-w); color: var(--text); font: 600 11px var(--sans); max-width: 210px; }
+.hx-sel option { background: #0a1226; }
+
+/* Zona de la tabla: scroll en ambos ejes, barras grandes y visibles */
+#modal-reporte .table-wrap { overflow: auto !important; min-height: 0; position: relative; overscroll-behavior: contain; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+  scrollbar-width: auto; scrollbar-color: #ff6a10 rgba(255,255,255,.08); }
+#modal-reporte .table-wrap::-webkit-scrollbar { width: 16px; height: 16px; }
+#modal-reporte .table-wrap::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 8px; }
+#modal-reporte .table-wrap::-webkit-scrollbar-thumb { background: rgba(255,102,0,.6); border-radius: 8px; border: 3px solid transparent; background-clip: padding-box; min-height: 56px; min-width: 56px; }
+#modal-reporte .table-wrap::-webkit-scrollbar-thumb:hover { background: rgba(255,133,51,.95); background-clip: padding-box; }
+#modal-reporte .table-wrap::-webkit-scrollbar-corner { background: transparent; }
+@supports selector(::-webkit-scrollbar) { #modal-reporte .table-wrap { scrollbar-color: auto; } }
+
+#modal-reporte table { min-width: max-content; width: 100%; border-collapse: separate; border-spacing: 0; }
+#modal-reporte th, #modal-reporte td { white-space: nowrap; }
+#modal-reporte thead th { z-index: 6; padding: 12px; background: #0a1226; border-bottom: 1px solid rgba(255,102,0,.25); }
+#modal-reporte tbody td { padding: 10px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,.04); background: transparent; }
+#modal-reporte .table-comment-input { width: 100%; min-width: 220px; padding: 6px 9px; font-size: 11px; }
+#body-logs tr:not(.hx-day):hover td { background: rgba(255,102,0,.07); }
+
+/* Cabeceras de día */
+#body-logs tr.hx-day td { position: sticky; top: var(--hx-th, 40px); left: 0; z-index: 4; padding: 0; background: #0d1a33; border-bottom: 1px solid rgba(255,102,0,.22); border-top: 1px solid rgba(255,102,0,.12); cursor: pointer; text-align: left; user-select: none; }
+.hx-day-in { display: flex; align-items: center; gap: 10px; padding: 9px 14px; position: sticky; left: 0; width: max-content; max-width: 100vw; font-size: 12px; }
+.hx-day-in i { font-style: normal; color: var(--orange); width: 14px; transition: transform .15s; display: inline-block; }
+.hx-day.col .hx-day-in i { transform: rotate(-90deg); }
+.hx-day-in b { font-weight: 800; letter-spacing: .3px; }
+.hx-day-in em { font-style: normal; font: 600 10px var(--mono); color: var(--text2); }
+.hx-tag { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; background: var(--orange-g2); color: var(--orange); }
+#body-logs tr.hx-hide { display: none; }
+
+/* Columnas fijas (solo pantallas anchas) */
+@media screen and (min-width: 1100px) {
+  #modal-reporte th:nth-child(-n+4), #modal-reporte tbody tr:not(.hx-day) td:nth-child(-n+4) { position: sticky; }
+  #modal-reporte tbody tr:not(.hx-day) td:nth-child(-n+4) { background: #0a1226; z-index: 2; overflow: hidden; text-overflow: ellipsis; }
+  #body-logs tr:not(.hx-day):hover td:nth-child(-n+4) { background: #1a1a2a; }
+  #modal-reporte th:nth-child(1), #modal-reporte td:nth-child(1) { left: 0;   width: 96px;  min-width: 96px;  max-width: 96px; }
+  #modal-reporte th:nth-child(2), #modal-reporte td:nth-child(2) { left: 96px;  width: 104px; min-width: 104px; max-width: 104px; }
+  #modal-reporte th:nth-child(3), #modal-reporte td:nth-child(3) { left: 200px; width: 130px; min-width: 130px; max-width: 130px; }
+  #modal-reporte th:nth-child(4), #modal-reporte td:nth-child(4) { left: 330px; width: 108px; min-width: 108px; max-width: 108px; box-shadow: 6px 0 8px -4px rgba(0,0,0,.6); }
+  #modal-reporte th:nth-child(-n+4) { z-index: 8; }
+}
+/* Botón editar siempre visible a la derecha */
+#modal-reporte thead th:last-child, #modal-reporte tbody tr:not(.hx-day) td:last-child { position: sticky; right: 0; background: #0a1226; box-shadow: -6px 0 8px -4px rgba(0,0,0,.6); }
+#modal-reporte thead th:last-child { z-index: 8; }
+#modal-reporte tbody tr:not(.hx-day) td:last-child { z-index: 2; }
+#body-logs tr:not(.hx-day):hover td:last-child { background: #1a1a2a; }
+#modal-reporte .btn-card-action.edit { width: 32px !important; height: 32px !important; }
+
+/* Botón volver arriba */
+.hx-top { position: absolute; right: 34px; bottom: 30px; z-index: 20; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-s); background: linear-gradient(135deg, var(--orange), var(--orange-d)); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; }
+.hx-top.show { display: flex; }
+
+/* Móvil */
+@media (max-width: 900px) {
+  #modal-reporte .modal-box.wide { height: 100dvh !important; max-height: 100dvh; max-width: 100vw !important; border-radius: 0; padding: 12px !important; }
+  #modal-reporte .filter-panel { grid-template-columns: 1fr 1fr !important; }
+  #modal-reporte .stats-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .modal-box .table-wrap, #modal-reporte .table-wrap { flex: 1 1 auto !important; min-height: 45vh; }
+  #modal-reporte .table-wrap::-webkit-scrollbar { width: 14px; height: 14px; }
+  .hx-chip { height: 38px; }
+  .hx-top { right: 22px; bottom: 22px; }
+}
+@media print {
+  .hx-bar, .hx-top { display: none !important; }
+  #body-logs tr.hx-hide { display: table-row !important; }
+  #body-logs tr.hx-day td { position: static !important; background: #e8eef5 !important; color: #000 !important; }
+  .hx-day-in i { display: none; }
+  #modal-reporte th, #modal-reporte td { position: static !important; box-shadow: none !important; }
+}
+</style>
+<script id="hx-script">
+(function(){
+  var colapsados = new Set(), wrap, bar, topBtn;
+  var q = function(s){ return document.querySelector(s); };
+  var OK = function(){ return (typeof _OK !== 'undefined') ? _OK : 720; };
+  var iso = function(d){ return (typeof isoLocal === 'function') ? isoLocal(d) : d.toISOString().slice(0,10); };
+
+  function fechaBonita(f){
+    var d = new Date(f + 'T12:00:00'); if (isNaN(d)) return f;
+    var s = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function setFiltros(mes, dia){
+    q('#f-mes').value = mes; q('#f-dia').value = dia; renderReporte();
+  }
+  function crearBarra(){
+    if (bar) return;
+    wrap = q('#modal-reporte .table-wrap'); if (!wrap) return;
+    bar = document.createElement('div'); bar.className = 'hx-bar'; bar.id = 'hx-bar';
+    bar.innerHTML =
+      '<button class="hx-chip" data-k="hoy">Hoy</button>' +
+      '<button class="hx-chip" data-k="ayer">Ayer</button>' +
+      '<button class="hx-chip" data-k="mes">Este mes</button>' +
+      '<button class="hx-chip" data-k="mesant">Mes anterior</button>' +
+      '<button class="hx-chip" data-k="todo">Todo</button>' +
+      '<span class="hx-sp"></span>' +
+      '<span class="hx-count" id="hx-count"></span>' +
+      '<select class="hx-sel" id="hx-goto" title="Ir a un día"><option value="">↓ Ir al día…</option></select>' +
+      '<button class="hx-chip" id="hx-colall">Contraer días</button>';
+    wrap.parentNode.insertBefore(bar, wrap);
+    topBtn = document.createElement('button'); topBtn.className = 'hx-top'; topBtn.title = 'Volver arriba'; topBtn.textContent = '↑';
+    wrap.parentNode.appendChild(topBtn);
+    topBtn.onclick = function(){ wrap.scrollTo({ top: 0, behavior: 'smooth' }); };
+    wrap.addEventListener('scroll', function(){ topBtn.classList.toggle('show', wrap.scrollTop > 300); }, { passive: true });
+
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      var hoy = new Date(), k = b.dataset.k;
+      if (k === 'hoy') setFiltros('', iso(hoy));
+      else if (k === 'ayer') setFiltros('', iso(new Date(Date.now() - 864e5)));
+      else if (k === 'mes') setFiltros(iso(hoy).slice(0,7), '');
+      else if (k === 'mesant') setFiltros(iso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15)).slice(0,7), '');
+      else if (k === 'todo') setFiltros('', '');
+      else if (b.id === 'hx-colall') {
+        var days = q('#body-logs').querySelectorAll('tr.hx-day');
+        var todosCol = days.length && [].every.call(days, function(r){ return colapsados.has(r.dataset.d); });
+        days.forEach(function(r){ todosCol ? colapsados.delete(r.dataset.d) : colapsados.add(r.dataset.d); });
+        mejorar();
+      }
+    });
+    q('#hx-goto').addEventListener('change', function(e){
+      var f = e.target.value; if (!f) return;
+      colapsados.delete(f); mejorar();
+      var row = q('#body-logs tr.hx-day[data-d="' + f + '"]'); if (!row) return;
+      var th = parseInt(getComputedStyle(wrap).getPropertyValue('--hx-th')) || 40;
+      wrap.scrollTo({ top: row.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop - th, behavior: 'smooth' });
+      e.target.value = '';
+    });
+    document.getElementById('body-logs').addEventListener('click', function(e){
+      var r = e.target.closest('tr.hx-day'); if (!r) return;
+      var f = r.dataset.d; colapsados.has(f) ? colapsados.delete(f) : colapsados.add(f); mejorar();
+    });
+  }
+
+  function mejorar(){
+    crearBarra(); if (!wrap) return;
+    var tb = q('#body-logs'); if (!tb) return;
+    tb.querySelectorAll('tr.hx-day').forEach(function(r){ r.remove(); });
+    var ncols = q('#modal-reporte thead tr').children.length;
+    var thead = q('#modal-reporte thead');
+    if (thead) wrap.style.setProperty('--hx-th', thead.offsetHeight + 'px');
+
+    var filas = [].slice.call(tb.querySelectorAll('tr')), grupos = {}, orden = [];
+    filas.forEach(function(tr){
+      var td = tr.firstElementChild; if (!td) return;
+      var f = (td.textContent || '').trim(); tr.dataset.d = f;
+      if (!grupos[f]) { grupos[f] = []; orden.push(f); }
+      grupos[f].push(tr);
+    });
+
+    var hoy = iso(new Date()), ayer = iso(new Date(Date.now() - 864e5));
+    orden.forEach(function(f){
+      var rows = grupos[f], min = 0;
+      rows.forEach(function(tr){
+        var inp = tr.querySelector('.table-comment-input'), m = inp && /actualizarComentarioHistorico\((\d+),/.exec(inp.getAttribute('onchange') || '');
+        var h = m && historico.find(function(x){ return x.id == m[1]; });
+        if (h && h.t_fin && h.t_inicio) { var d = mins(h.t_inicio, h.t_fin); if (d <= OK()) min += d; }
+        tr.classList.toggle('hx-hide', colapsados.has(f));
+      });
+      var tag = f === hoy ? '<span class="hx-tag">Hoy</span>' : f === ayer ? '<span class="hx-tag">Ayer</span>' : '';
+      var hr = document.createElement('tr');
+      hr.className = 'hx-day' + (colapsados.has(f) ? ' col' : ''); hr.dataset.d = f;
+      hr.innerHTML = '<td colspan="' + ncols + '"><div class="hx-day-in"><i>▾</i><b>' + fechaBonita(f) + '</b>' + tag +
+        '<em>' + rows.length + ' op.' + (min ? ' · ' + fmtMin(min) + ' operado' : '') + '</em></div></td>';
+      rows[0].parentNode.insertBefore(hr, rows[0]);
+    });
+
+    q('#hx-count').innerHTML = '<b>' + filas.length + '</b> registros · <b>' + orden.length + '</b> días';
+    var sel = q('#hx-goto'), prev = sel.options.length - 1;
+    if (prev !== orden.length) {
+      sel.innerHTML = '<option value="">↓ Ir al día…</option>' + orden.map(function(f){ return '<option value="' + f + '">' + fechaBonita(f).replace(/ de \d{4}$/, '') + ' (' + grupos[f].length + ')</option>'; }).join('');
+    }
+    var all = orden.length && orden.every(function(f){ return colapsados.has(f); });
+    q('#hx-colall').textContent = all ? 'Expandir días' : 'Contraer días';
+
+    var mes = q('#f-mes').value, dia = q('#f-dia').value, hoyD = new Date();
+    var act = dia === hoy && !mes ? 'hoy' : dia === ayer && !mes ? 'ayer' : !dia && mes === hoy.slice(0,7) ? 'mes'
+      : !dia && mes === iso(new Date(hoyD.getFullYear(), hoyD.getMonth() - 1, 15)).slice(0,7) ? 'mesant' : !dia && !mes ? 'todo' : '';
+    bar.querySelectorAll('[data-k]').forEach(function(b){ b.classList.toggle('on', b.dataset.k === act); });
+  }
+
+  var base = renderReporte;
+  renderReporte = function(){ base.apply(this, arguments); try { mejorar(); } catch (e) { console.error('Histórico:', e); } };
+})();
+</script>
 </body></html>

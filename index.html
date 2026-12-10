@@ -3961,7 +3961,8 @@ renderPizarra();
 .dv-sec{margin:20px 0 10px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#7dd3fc;font-weight:800;display:flex;align-items:center;gap:8px}
 .dv-sec::after{content:'';flex:1;height:1px;background:rgba(56,189,248,.25)}
 .dv-g2,.dv-g3{display:grid;gap:10px}
-.dv-g2{grid-template-columns:1fr 1fr}.dv-g3{grid-template-columns:1fr 1fr 1fr}
+.dv-g2{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dv-g2>*,.dv-g3>*{min-width:0}.dv-g2 .form-input,.dv-g3 .form-input,.dv-g2 .form-select{width:100%;min-width:0;max-width:100%}
 .dv-g1{grid-column:1/-1}
 .dv-up{text-transform:uppercase}
 .dv-hint{font-size:11px;min-height:14px;margin-top:2px;color:var(--text2)}
@@ -4002,7 +4003,7 @@ renderPizarra();
 @media (max-width:900px){
   .dv-bar{bottom:calc(-16px - env(safe-area-inset-bottom));margin:18px -12px calc(-16px - env(safe-area-inset-bottom));padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 }
-@media (max-width:420px){.dv-g3{grid-template-columns:1fr 1fr}.dv-g3 .dv-g3c{grid-column:1/-1}}
+@media (max-width:420px){.dv-g3{grid-template-columns:repeat(2,minmax(0,1fr))}.dv-g3 .dv-g3c{grid-column:1/-1}}
 
 /* registro */
 .dv-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}
@@ -4016,6 +4017,19 @@ renderPizarra();
 #dvv-body figure{margin:0 0 22px;text-align:center;scroll-snap-align:center;scroll-margin-top:70px}
 #dvv-body img{display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #dvv-body figcaption{font-size:12px;color:var(--text2);margin-top:6px}
+/* firma manuscrita */
+.dv-sigprev{background:#fff;border-radius:10px;height:92px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;overflow:hidden;cursor:pointer;border:1px solid var(--border-w)}
+.dv-sigsvg{width:100%;height:100%;display:block}
+.dv-sigact{display:flex;gap:8px;margin-top:8px}.dv-sigact .dv-now{flex:1}
+#modal-dvsig .modal-box{max-width:920px}
+.dv-sigw{position:relative;width:min(100%,max(260px,calc((100vh - 270px)*2.5)));width:min(100%,max(260px,calc((100dvh - 270px)*2.5)));margin:10px auto;aspect-ratio:2.5/1;background:#fff linear-gradient(#cbd5e1,#cbd5e1) 24px 72%/calc(100% - 48px) 1px no-repeat;border-radius:12px}
+.dv-sigw::before{content:'✕';position:absolute;left:10px;top:calc(72% - 24px);color:#94a3b8;font-size:16px;pointer-events:none}
+.dv-sigw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;border-radius:12px}
+.dv-sigbtn{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dv-sigbtn button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border-w);background:rgba(255,255,255,.06);color:var(--text);font-weight:700;cursor:pointer}
+.dv-sigok{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+.dv-sigok .btn-submit{margin:0;background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.dv-sigok .c{min-height:48px;border-radius:10px;border:1px solid var(--border-w);background:rgba(255,255,255,.06);color:var(--text);font-weight:800;cursor:pointer}
 </style>
 
 <script>
@@ -4036,7 +4050,7 @@ const N=v=>{v=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(v)?
 const hasN=v=>v!==''&&v!=null&&!isNaN(parseFloat(String(v).replace(',','.')));
 const rd=v=>Math.round(v*1000)/1000;
 const YNT={y:'Sí',n:'No','':''};
-let _t=null,_ls=[],_ph=[],_yn={},_man={},_dirty=false,_at=null,_L=[],_loc={};
+let _t=null,_ls=[],_ph=[],_yn={},_man={},_dirty=false,_at=null,_L=[],_loc={},_sig=null;
 
 /* visores de fotos de reservas y cargas: clic fuera o Esc para cerrar */
 ['modal-rsfoto','modal-cgview'].forEach(id=>{const V=g(id);if(V)V.addEventListener('click',e=>{if(e.target===V)closeModal(id);});});
@@ -4274,6 +4288,8 @@ document.body.insertAdjacentHTML('beforeend',`
 <div class="form-group"><label class="form-label">Fecha</label><input type="date" id="dv-date" class="form-input"></div>
 <div class="form-group"><label class="form-label">Elaborado por</label><input id="dv-prep" class="form-input" maxlength="60" autocomplete="off"></div>
 <div class="form-group dv-g1"><label class="form-label">Revisado por</label><input id="dv-chk" class="form-input" maxlength="60" autocomplete="off"></div>
+<div class="form-group dv-g1"><label class="form-label">Firma</label><div class="dv-sigprev" id="dv-sigbox" onclick="dvSigOpen()"></div>
+<div class="dv-sigact"><button type="button" class="dv-now" id="dv-sigb" onclick="dvSigOpen()">✍ Firmar</button><button type="button" class="dv-now" id="dv-sigx" onclick="dvSigQuit()" style="display:none">🗑 Quitar</button></div></div>
 </div>
 <div class="dv-saved" id="dv-saved"></div>
 <div class="dv-bar"><button type="button" class="btn-submit" onclick="dvGuardar()">💾 Guardar informe</button><button type="button" class="dv-pdf" onclick="dvImprimir()">🖨 PDF</button></div>
@@ -4292,6 +4308,14 @@ document.body.insertAdjacentHTML('beforeend',`
 <div class="dv-kpis" id="dvl-k"></div>
 <div class="dv-tabs"><span>Idioma del informe:</span><select id="dvl-lang" onchange="dvLang(this.value)"><option value="en">English (GRN)</option><option value="es">Español</option></select><span style="flex:1"></span><button onclick="dvCSV()">⬇ CSV</button><button onclick="dvInforme()">🖨 Imprimir lo filtrado</button></div>
 <div id="dvl-body"></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-dvsig" style="z-index:1300"><div class="modal-box">
+<div class="modal-header"><div class="modal-title-w"><div class="modal-icon">✍</div><div class="modal-title">Firma del <em>informe</em></div></div><button class="btn-close" onclick="closeModal('modal-dvsig')">✕</button></div>
+<div class="dv-who" id="dv-sigwho"></div>
+<div class="dv-sigw" id="dv-sigw"><canvas id="dv-sigc"></canvas></div>
+<div class="dv-sigbtn"><button type="button" onclick="dvSigUndo()">↶ Deshacer trazo</button><button type="button" onclick="dvSigClear()">🗑 Borrar todo</button></div>
+<div class="dv-sigok"><button type="button" class="c" onclick="closeModal('modal-dvsig')">Cancelar</button><button type="button" class="btn-submit" onclick="dvSigOk()">✓ Guardar firma</button></div>
 </div></div>
 
 <div class="modal-overlay" id="modal-dvfoto" tabindex="-1" style="z-index:1250">
@@ -4422,13 +4446,79 @@ window.dvVer=async function(id,idx){
   });
 })();
 
+/* ═══ firma manuscrita (ratón, dedo, lápiz o panel táctil) ═══ */
+const SW=800,SH=320;
+function sigPath(sig){
+  return sig.s.map(a=>{
+    if(a.length<4)return 'M'+a[0]+' '+a[1]+'l.1 0';
+    let d='M'+a[0]+' '+a[1];
+    for(let i=2;i<a.length-2;i+=2)d+='Q'+a[i]+' '+a[i+1]+' '+((a[i]+a[i+2])/2)+' '+((a[i+1]+a[i+3])/2);
+    return d+'L'+a[a.length-2]+' '+a[a.length-1];
+  }).join('');
+}
+const sigSVG=(sig,cls)=>'<svg class="'+cls+'" viewBox="0 0 '+sig.w+' '+sig.h+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="firma"><path d="'+sigPath(sig)+'" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function dvSigPaint(){
+  g('dv-sigbox').innerHTML=_sig?sigSVG(_sig,'dv-sigsvg'):'Sin firmar · pulsa aquí para firmar';
+  g('dv-sigb').textContent=_sig?'✍ Volver a firmar':'✍ Firmar';g('dv-sigx').style.display=_sig?'':'none';
+}
+const sgv=g('dv-sigc'),sgx=sgv.getContext('2d');let _sk=[],_cur=null;
+function sigRedraw(){
+  sgx.setTransform(1,0,0,1,0,0);sgx.clearRect(0,0,sgv.width,sgv.height);
+  const k=sgv.width/SW;sgx.setTransform(k,0,0,k,0,0);sgx.lineCap=sgx.lineJoin='round';sgx.strokeStyle='#111';sgx.lineWidth=3;
+  if(_sk.length)sgx.stroke(new Path2D(sigPath({s:_sk})));
+}
+function sigSize(){
+  const r=g('dv-sigw').getBoundingClientRect();if(!r.width)return;
+  const d=Math.min(window.devicePixelRatio||1,3),W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(sgv.width!==W||sgv.height!==H){sgv.width=W;sgv.height=H;}sigRedraw();
+}
+if(window.ResizeObserver)new ResizeObserver(sigSize).observe(g('dv-sigw'));else addEventListener('resize',sigSize);
+const sgPt=e=>{const r=sgv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*SW/r.width*10)/10,Math.round((e.clientY-r.top)*SH/r.height*10)/10];};
+function sgAdd(e){
+  const p=sgPt(e),a=_cur,n=a.length;
+  if(n>=2&&Math.hypot(p[0]-a[n-2],p[1]-a[n-1])<1.5)return;
+  if(n>=2){sgx.beginPath();sgx.moveTo(a[n-2],a[n-1]);sgx.lineTo(p[0],p[1]);sgx.stroke();}
+  a.push(p[0],p[1]);
+}
+sgv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();try{sgv.setPointerCapture(e.pointerId);}catch(_){}
+  _cur=[];_sk.push(_cur);
+  const k=sgv.width/SW;sgx.setTransform(k,0,0,k,0,0);sgx.lineCap=sgx.lineJoin='round';sgx.strokeStyle='#111';sgx.lineWidth=3;
+  const p=sgPt(e);_cur.push(p[0],p[1]);sgx.beginPath();sgx.moveTo(p[0],p[1]);sgx.lineTo(p[0]+.1,p[1]);sgx.stroke();
+});
+sgv.addEventListener('pointermove',e=>{
+  if(!_cur)return;e.preventDefault();
+  const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(sgAdd);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>sgv.addEventListener(t,()=>{if(!_cur)return;_cur=null;sigRedraw();}));
+sgv.addEventListener('contextmenu',e=>e.preventDefault());
+window.dvSigOpen=function(){
+  _sk=[];_cur=null;const who=g('dv-prep').value.trim();
+  g('dv-sigwho').textContent='Firma'+(who?' de '+who:'')+' · con el ratón, el dedo o el panel táctil';
+  openModal('modal-dvsig');requestAnimationFrame(sigSize);setTimeout(sigSize,150);
+};
+window.dvSigUndo=function(){_sk.pop();sigRedraw();};
+window.dvSigClear=function(){_sk=[];sigRedraw();};
+window.dvSigOk=function(){
+  const S=_sk.filter(a=>a.length>=2);if(!S.length)return showToast('✍ Dibuja primero la firma');
+  const tot=S.reduce((n,a)=>n+a.length/2,0),step=tot>1500?Math.ceil(tot/1500):1;
+  const s=S.map(a=>{const o=[];
+    const push=(x,y)=>{x=Math.round(x);y=Math.round(y);const n=o.length;if(n>=2&&o[n-2]===x&&o[n-1]===y)return;o.push(x,y);};
+    for(let i=0;i<a.length;i+=2*step)push(a[i],a[i+1]);
+    if(step>1)push(a[a.length-2],a[a.length-1]);return o;});
+  _sig={w:SW,h:SH,s,t:Date.now()};
+  closeModal('modal-dvsig');dvSigPaint();dvTouch(true);showToast('✍ Firma guardada');
+};
+window.dvSigQuit=function(){if(!_sig||!confirm('¿Quitar la firma?'))return;_sig=null;dvSigPaint();dvTouch(true);};
+
 /* ═══ abrir / rellenar / recoger el formulario ═══ */
 function dvDefaults(c){
   const sup=(function(){try{return localStorage.getItem('dv_sup')||'';}catch(_){return '';}})();
   return{cli:c.proyecto,cnt:'',typ:'',ref:(c.merc&&c.merc!=='PREVISIÓN')?c.merc:'',seal:'',ves:'',
     arr:c.fecha||isoLocal(c.t_llegada||new Date()),dvd:c.t_inicio?isoLocal(c.t_inicio):today(),t1:c.t_inicio?hm(c.t_inicio):'',t2:c.t_fin?hm(c.t_fin):'',sup,
     sealOk:'',ext:'',floor:'',rem:'',cart:c.bultos?String(c.bultos):'',pal:c.pallets?String(c.pallets):'',
-    ls:[],dam:'',mis:'',ove:'',rem2:'',date:today(),prep:sup,chk:'',man:{},fotos:[]};
+    ls:[],dam:'',mis:'',ove:'',rem2:'',date:today(),prep:sup,chk:'',man:{},fotos:[],sig:null};
 }
 window.dvAbrir=function(id){
   const f=dvFind(id);if(!f)return showToast('El camión ya no está');
@@ -4446,12 +4536,12 @@ window.dvAbrir=function(id){
   g('dv-lab').selectedIndex=0;
   _ls=(D.ls||[]).map(a=>({s:a[0]||'',d:a[1]||'',o:a[2]==null?'':a[2],r:a[3]==null?'':a[3],x:a[4]==null?'':a[4],n:a[5]||''}));
   if(!_ls.length)_ls=[blank()];
-  _ph=(D.fotos||[]).slice();
+  _ph=(D.fotos||[]).slice();_sig=D.sig||null;
   _yn={sealOk:D.sealOk||'',ext:D.ext||'',dam:D.dam||'',mis:D.mis||'',ove:D.ove||''};_man=Object.assign({},D.man||{});
   g('dv-who').textContent=(f.live?nm(f.m):'Histórico')+' · '+(c.agencia||'')+' · '+(c.matricula||'')+' · '+(c.proyecto||'');
   g('dv-saved').textContent=c.dv?(c.dv.ok?'✓ Informe completo':'Borrador guardado')+' · última edición '+fdt(c.dv.u||c.dv.t):'Se guarda automáticamente mientras escribes.';
   g('dv-paste').classList.remove('open');
-  lnRender();ynPaint();dvPhotos();cntV();
+  lnRender();ynPaint();dvPhotos();cntV();dvSigPaint();
   openModal('modal-dv');
 };
 function dvCollect(){
@@ -4460,7 +4550,7 @@ function dvCollect(){
     arr:g('dv-arr').value,dvd:g('dv-dvd').value,t1:g('dv-t1').value,t2:g('dv-t2').value,sup:v('dv-sup'),
     sealOk:_yn.sealOk||'',ext:_yn.ext||'',floor:v('dv-floor'),rem:v('dv-rem'),cart:v('dv-cart'),pal:v('dv-pal'),
     ls:_ls.filter(l=>l.s||l.d||hasN(l.o)||hasN(l.r)||hasN(l.x)||l.n).map(l=>[l.s,l.d,l.o,l.r,l.x,l.n]),
-    dam:_yn.dam||'',mis:_yn.mis||'',ove:_yn.ove||'',rem2:v('dv-rem2'),date:g('dv-date').value,prep:v('dv-prep'),chk:v('dv-chk'),man:Object.assign({},_man)};
+    dam:_yn.dam||'',mis:_yn.mis||'',ove:_yn.ove||'',rem2:v('dv-rem2'),date:g('dv-date').value,prep:v('dv-prep'),chk:v('dv-chk'),sig:_sig||null,man:Object.assign({},_man)};
 }
 function dvFlush(final){
   clearTimeout(_at);
@@ -4602,7 +4692,7 @@ window.dvFiltrar=function(){
 function dvFila(x){
   const c=x.c,d=c.dv,tg=[];
   tg.push(!d?'<span class="dv-tag w">Sin informe</span>':d.ok?'<span class="dv-tag ok">✓ Completo</span>':'<span class="dv-tag w">Borrador</span>');
-  if(d){if(d.sealOk==='n')tg.push('<span class="dv-tag r">Precinto no íntegro</span>');if(d.ext==='y')tg.push('<span class="dv-tag r">Daño externo</span>');
+  if(d){if(d.sig)tg.push('<span class="dv-tag ok">✍ Firmado</span>');if(d.sealOk==='n')tg.push('<span class="dv-tag r">Precinto no íntegro</span>');if(d.ext==='y')tg.push('<span class="dv-tag r">Daño externo</span>');
     if(d.dam==='y')tg.push('<span class="dv-tag r">Dañado</span>');if(d.mis==='y')tg.push('<span class="dv-tag r">Faltante</span>');if(d.ove==='y')tg.push('<span class="dv-tag w">Exceso</span>');}
   const nl=d&&d.ls?d.ls.length:0,nf=d&&d.fotos?d.fotos.length:0;
   return `<div class="rs-row dv-row"><div><b>${fdt(dvT(x))}</b> · <b style="color:#7dd3fc">${esc((d&&d.cnt)||'— sin nº —')}</b>${tg.join('')}
@@ -4613,8 +4703,8 @@ function dvFila(x){
 window.dvCSV=function(){
   const L=_L.filter(x=>x.c.dv);if(!L.length)return showToast('No hay informes que exportar');
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Fecha devanning','Cliente','Nº contenedor','Tipo','Booking/Referencia','Precinto','Buque/Viaje','Llegada','Inicio','Fin','Supervisor','Precinto íntegro','Daño externo','Estado suelo','Total cartones','Total pallets','Dañado','Faltante','Exceso','Estado informe','Agencia','Matrícula','Muelle','Fotos','SKU','Descripción','Cant. pedida','Cant. recibida','Cant. dañada','Notas línea','Observaciones','Observaciones discrepancias']];
-  L.forEach(x=>{const c=x.c,d=c.dv,base=[fD(d.dvd),d.cli||c.proyecto,d.cnt,d.typ,d.ref,d.seal,d.ves,fD(d.arr),d.t1,d.t2,d.sup,YNT[d.sealOk||''],YNT[d.ext||''],d.floor,d.cart,d.pal,YNT[d.dam||''],YNT[d.mis||''],YNT[d.ove||''],d.ok?'Completo':'Borrador',c.agencia,c.matricula,nm(x.m),(d.fotos||[]).length];
+  const rows=[['Fecha devanning','Cliente','Nº contenedor','Tipo','Booking/Referencia','Precinto','Buque/Viaje','Llegada','Inicio','Fin','Supervisor','Precinto íntegro','Daño externo','Estado suelo','Total cartones','Total pallets','Dañado','Faltante','Exceso','Estado informe','Agencia','Matrícula','Muelle','Fotos','Firmado','SKU','Descripción','Cant. pedida','Cant. recibida','Cant. dañada','Notas línea','Observaciones','Observaciones discrepancias']];
+  L.forEach(x=>{const c=x.c,d=c.dv,base=[fD(d.dvd),d.cli||c.proyecto,d.cnt,d.typ,d.ref,d.seal,d.ves,fD(d.arr),d.t1,d.t2,d.sup,YNT[d.sealOk||''],YNT[d.ext||''],d.floor,d.cart,d.pal,YNT[d.dam||''],YNT[d.mis||''],YNT[d.ove||''],d.ok?'Completo':'Borrador',c.agencia,c.matricula,nm(x.m),(d.fotos||[]).length,d.sig?'Sí':'No'];
     const tail=[d.rem,d.rem2];
     if(!(d.ls||[]).length)rows.push(base.concat(['','','','','','']).concat(tail));
     else d.ls.forEach(a=>rows.push(base.concat([a[0],a[1],a[2],a[3],a[4],a[5]]).concat(tail)));});
@@ -4624,8 +4714,8 @@ window.dvCSV=function(){
 
 /* ═══ informe imprimible / PDF (formato del Devanning Report / GRN) ═══ */
 const LB={
- en:{ttl:'DEVANNING REPORT / GRN',wh:'Warehouse',whv:'Yusen Logistics France – Iberia',cus:'Customer',cno:'Container No.',cty:'Container Type',bk:'Booking / Reference',sl:'Seal No.',vs:'Vessel / Voyage',ar:'Arrival Date',dd:'Devanning Date',st:'Unloading Start Time',en:'Unloading End Time',su:'Supervisor / Staff',cr:'Cargo Received',si:'Seal Intact',ed:'External Damage',fl:'Floor Condition',rm:'Remarks',tc:'Total Cartons Received',tp:'Total Pallets Received',sku:'SKU / Product Code',de:'Description',qo:'Qty Ordered',qr:'Qty Received',qd:'Qty Damaged / Missing / Overage',no:'Notes',dc:'Discrepancies / Damages / Overages',dm:'Damaged',ms:'Missing',ov:'Overages',y:'Yes',n:'No',dt:'Date',pb:'Prepared by',cb:'Checked by',sg:'Signature',ph:'Photographic record',tot:'Total',D:'Dmg',M:'Miss',O:'Over',gen:'Document generated on',ref:'Ref.',tr:'Truck'},
- es:{ttl:'INFORME DE DEVANNING / GRN',wh:'Almacén',whv:'Yusen Logistics France – Iberia',cus:'Cliente',cno:'Nº de contenedor',cty:'Tipo de contenedor',bk:'Booking / Referencia',sl:'Nº de precinto',vs:'Buque / Viaje',ar:'Fecha de llegada',dd:'Fecha de devanning',st:'Hora inicio descarga',en:'Hora fin descarga',su:'Supervisor / Personal',cr:'Mercancía recibida',si:'Precinto íntegro',ed:'Daño externo',fl:'Estado del suelo',rm:'Observaciones',tc:'Total cartones recibidos',tp:'Total pallets recibidos',sku:'SKU / Código',de:'Descripción',qo:'Cant. pedida',qr:'Cant. recibida',qd:'Cant. dañada / faltante / exceso',no:'Notas',dc:'Discrepancias / Daños / Excesos',dm:'Dañado',ms:'Faltante',ov:'Exceso',y:'Sí',n:'No',dt:'Fecha',pb:'Elaborado por',cb:'Revisado por',sg:'Firma',ph:'Registro fotográfico',tot:'Total',D:'Dañ',M:'Falt',O:'Exc',gen:'Documento generado el',ref:'Ref.',tr:'Camión'}
+ en:{ttl:'DEVANNING REPORT / GRN',wh:'Warehouse',whv:'Yusen Logistics France – Iberia',cus:'Customer',cno:'Container No.',cty:'Container Type',bk:'Booking / Reference',sl:'Seal No.',vs:'Vessel / Voyage',ar:'Arrival Date',dd:'Devanning Date',st:'Unloading Start Time',en:'Unloading End Time',su:'Supervisor / Staff',cr:'Cargo Received',si:'Seal Intact',ed:'External Damage',fl:'Floor Condition',rm:'Remarks',tc:'Total Cartons Received',tp:'Total Pallets Received',sku:'SKU / Product Code',de:'Description',qo:'Qty Ordered',qr:'Qty Received',qd:'Qty Damaged / Missing / Overage',no:'Notes',dc:'Discrepancies / Damages / Overages',dm:'Damaged',ms:'Missing',ov:'Overages',y:'Yes',n:'No',dt:'Date',pb:'Prepared by',cb:'Checked by',sg:'Signature',ph:'Photographic record',tot:'Total',D:'Dmg',M:'Miss',O:'Over',gen:'Document generated on',ref:'Ref.',tr:'Truck',sd:'Signed'},
+ es:{ttl:'INFORME DE DEVANNING / GRN',wh:'Almacén',whv:'Yusen Logistics France – Iberia',cus:'Cliente',cno:'Nº de contenedor',cty:'Tipo de contenedor',bk:'Booking / Referencia',sl:'Nº de precinto',vs:'Buque / Viaje',ar:'Fecha de llegada',dd:'Fecha de devanning',st:'Hora inicio descarga',en:'Hora fin descarga',su:'Supervisor / Personal',cr:'Mercancía recibida',si:'Precinto íntegro',ed:'Daño externo',fl:'Estado del suelo',rm:'Observaciones',tc:'Total cartones recibidos',tp:'Total pallets recibidos',sku:'SKU / Código',de:'Descripción',qo:'Cant. pedida',qr:'Cant. recibida',qd:'Cant. dañada / faltante / exceso',no:'Notas',dc:'Discrepancias / Daños / Excesos',dm:'Dañado',ms:'Faltante',ov:'Exceso',y:'Sí',n:'No',dt:'Fecha',pb:'Elaborado por',cb:'Revisado por',sg:'Firma',ph:'Registro fotográfico',tot:'Total',D:'Dañ',M:'Falt',O:'Exc',gen:'Documento generado el',ref:'Ref.',tr:'Camión',sd:'Firmado'}
 };
 function dvHTML(L,imgs,lg){
   const T=LB[lg]||LB.en,bx=on=>'<svg class="bx" viewBox="0 0 12 12" aria-hidden="true"><rect x=".6" y=".6" width="10.8" height="10.8" fill="none" stroke="#000" stroke-width="1.1"/>'+(on?'<path d="M2.7 2.7L9.3 9.3M9.3 2.7L2.7 9.3" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>':'')+'</svg>',yn=v=>bx(v==='y')+T.y+'&nbsp;&nbsp;&nbsp;'+bx(v==='n')+T.n,e=s=>esc(s==null?'':s),dash=s=>s?e(s):'&nbsp;';
@@ -4668,7 +4758,7 @@ function dvHTML(L,imgs,lg){
 </table>
 <table class="h sg" style="margin-top:4mm">
 <tr><th>${T.dt}</th><td>${dash(fD(d.date))}</td><th>${T.pb}</th><td>${dash(d.prep)}</td></tr>
-<tr><th>${T.cb}</th><td>${dash(d.chk)}</td><th>${T.sg}</th><td class="sgn"></td></tr>
+<tr><th>${T.cb}</th><td>${dash(d.chk)}</td><th>${T.sg}</th><td class="sgn">${d.sig?sigSVG(d.sig,'sigimg')+'<div class="sigcap">'+T.sd+' '+e(fdt(d.sig.t))+'</div>':''}</td></tr>
 </table>
 <div class="ft">${T.gen} ${e(fdt(Date.now()))}</div>${photos}</section>`;
   };
@@ -4682,7 +4772,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:1.
 table.h th{background:#f0f0f0;width:19%;font-size:8.5pt}table.h td{width:31%}.rm{min-height:12mm;white-space:pre-wrap}
 table.ln th{background:#f0f0f0;font-size:8.5pt;text-align:center}table.ln td.n{text-align:center}table.ln tr{page-break-inside:avoid}table.ln tfoot td{font-weight:700;background:#f7f7f7}table.ln thead{display:table-header-group}
 .bx{display:inline-block;width:3.8mm;height:3.8mm;vertical-align:-.9mm;margin-right:1.4mm}
-.sg td{height:14mm}.sgn{height:18mm}.ft{margin-top:5mm;font-size:8pt;color:#777;text-align:right}
+.sg td{height:14mm}.sgn{height:24mm;padding:1mm 2mm}.sigimg{display:block;width:100%;height:18mm}.sigcap{font-size:6.5pt;color:#777;text-align:right}.ft{margin-top:5mm;font-size:8pt;color:#777;text-align:right}
 .ph{page-break-before:always}.fo{display:flex;flex-wrap:wrap;gap:4mm;margin-top:3mm}.fo figure{margin:0;width:calc(50% - 2mm);page-break-inside:avoid}.fo img{width:100%;max-height:85mm;object-fit:contain;border:1px solid #bbb}.fo figcaption{font-size:8pt;color:#555}.na{color:#777;font-size:9pt}
 </style></head><body>${L.map(pg).join('')}</body></html>`;
 }

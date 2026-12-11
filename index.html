@@ -22,7 +22,7 @@ window.__dvFail=function(e){try{console.error('[check-in]',e)}catch(_){}
  catch(x){try{document.body.innerHTML='<div id="drv" style="padding:24px;color:#fff">Check-in error · Reload / Recarga</div>'}catch(_){}}};
 /* vigilante: si tras cargar la página no hay pantalla de chófer con contenido, mostrar el error */
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var d=document.getElementById('drv');if(!d||!d.firstChild)window.__dvFail('arranque no completado')},1500)})}</script>
-<style>html.drv,html.drv body{background:#010b18!important}html.drv body>*:not(#drv):not(#pm-ov):not(#bv){display:none!important}</style>
+<style>html.drv,html.drv body{background:#010b18!important}html.drv body>*:not(#drv):not(#pm-ov){display:none!important}</style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
 
@@ -790,6 +790,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 (function(){
  var o=document.getElementById('bv');
+ /* chófer que llega por el QR: sin animación, directo al check-in */
+ if(window.__DRV){o.remove();return}
  try{if(sessionStorage.getItem('yb-bv')){o.remove();return}sessionStorage.setItem('yb-bv','1')}catch(e){}
  var v=o.querySelector('video'),url='',done=false,max,wait;
  function close(){

@@ -6954,9 +6954,27 @@ body {
   .cargo-table input { border:none !important; outline:none !important; }
   .cargo-table tbody tr.hide-empty { display:none !important; }
 }
+@page{size:A4 portrait;margin:8mm}
+.pp,.pp body{background:#fff!important}
+.pp .toolbar,.pp .side,.pp .add-row,.pp .del-btn,.pp .toast,.pp .modal-bg,.pp .no-print{display:none!important}
+.pp .main{padding:0}
+.pp .workspace{display:block;padding:0;max-width:none}
+.pp .doc-shell{width:194mm;border-radius:0;box-shadow:none;background:#fff;margin:0 auto}
+.pp .tbl-wrap{overflow:visible}.pp .tbl-wrap .cargo-table{min-width:0}
+.pp .page{padding:3mm 4mm;font-size:9.5px;line-height:1.4;break-inside:avoid;page-break-inside:avoid}
+.pp .doc-header{margin-bottom:10px;padding-bottom:10px}
+.pp .meta-strip,.pp .parties,.pp .conds,.pp .obs-box,.pp .legal,.pp .cargo-table,.pp .alert{margin-bottom:8px}
+.pp .party{padding:6px 10px}
+.pp .sec-lbl{margin-bottom:4px}
+.pp .cargo-table td{padding:4px 7px}.pp .cargo-table tfoot td{padding:5px 7px}
+.pp .cond{padding:4px}
+.pp .obs-box{padding:6px 9px;min-height:22px}
+.pp .legal{padding:6px 8px}
+.pp .sigs{margin-bottom:6px}.pp .sig-box{min-height:62px;padding:6px 8px}
+.pp .cargo-table tbody tr.hide-empty{display:none!important}
 .tbl-wrap{overflow-x:auto;margin-bottom:13px}
 .tbl-wrap .cargo-table{min-width:600px;margin-bottom:0}
-@media (max-width:860px){
+@media screen and (max-width:860px){
   .workspace{grid-template-columns:1fr;padding:0 10px}
   .side{position:static;max-height:none}
   .page{padding:18px 14px}
@@ -7422,6 +7440,15 @@ function doReset() {
 
 /* ── PDF ── */
 function doPrint() { try { parent.__cpPrinted(); } catch(e) {} window.print(); }
+/* Ajuste automático a UNA sola página A4 */
+function fitOnePage() {
+  const pg = document.querySelector('.page'); if (!pg) return;
+  pg.style.zoom = '';
+  const mm = 96 / 25.4, avail = (297 - 16 - 3) * mm, h = pg.getBoundingClientRect().height;
+  if (h > avail) pg.style.zoom = Math.max(0.35, avail / h).toFixed(3);
+}
+window.addEventListener('beforeprint', () => { document.documentElement.classList.add('pp'); fitOnePage(); });
+window.addEventListener('afterprint', () => { document.documentElement.classList.remove('pp'); const pg = document.querySelector('.page'); if (pg) pg.style.zoom = ''; });
 function doPDF() {
   toast('🖨 Preparando PDF…','#FCD34D');
   setTimeout(doPrint,350);

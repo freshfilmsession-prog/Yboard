@@ -3070,11 +3070,11 @@ document.body.insertAdjacentHTML('beforeend',`<div class="modal-overlay" id="mod
 <div class="form-grid" style="margin-top:10px">
 <div class="form-group"><label class="form-label">Conductor</label><input id="cg-cond" class="form-input"></div>
 <div class="form-group"><label class="form-label">N° SR</label><input id="cg-sr" class="form-input"></div></div>
-<button class="btn-submit" id="cg-ok" onclick="cgConfirm()">✓ Finalizar y generar carta de porte</button>
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap"><button class="cg-lnk" onclick="cgUnlock()">⚙ Editar kg por unidad</button><button class="cg-lnk" onclick="cgSkip()">Finalizar sin carta de porte</button></div>
+<button class="btn-submit" id="cg-ok" onclick="cgConfirm()">✓ Finalizar y generar albarán</button>
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap"><button class="cg-lnk" onclick="cgUnlock()">⚙ Editar kg por unidad</button><button class="cg-lnk" onclick="cgSkip()">Finalizar sin albarán</button></div>
 <button class="btn-cancel" onclick="closeModal('modal-carga')">Cancelar</button></div></div>
 <div class="modal-overlay" id="modal-cartas"><div class="modal-box">
-<div class="modal-header"><div class="modal-title-w"><div class="modal-icon">🖨</div><div class="modal-title">Cartas de <em>porte</em></div></div><button class="btn-close" onclick="closeModal('modal-cartas')">✕</button></div>
+<div class="modal-header"><div class="modal-title-w"><div class="modal-icon">🖨</div><div class="modal-title"><em>Albaranes</em></div></div><button class="btn-close" onclick="closeModal('modal-cartas')">✕</button></div>
 <div id="cg-list"></div></div></div>`);
 
 const _fin2=finalizar;
@@ -3087,7 +3087,7 @@ window.abrirCarga=function(m){
   document.getElementById('cg-mat').textContent=c.matricula||'';
   document.getElementById('cg-cond').value=(c.carga&&c.carga.conductor)||c.chofer||'';
   document.getElementById('cg-sr').value=(c.carga&&c.carga.sr)||'';
-  document.getElementById('cg-ok').textContent=c.estado==='proceso'?'✓ Finalizar y generar carta de porte':'💾 Guardar carga';
+  document.getElementById('cg-ok').textContent=c.estado==='proceso'?'✓ Finalizar y generar albarán':'💾 Guardar carga';
   document.getElementById('cg-rows').innerHTML=CONC.map(([k,u],i)=>`<div class="cg-row" data-i="${i}"><div class="cg-n">${k}</div>
   <div class="cg-q"><button type="button" data-d="-1">−</button><input type="number" min="0" inputmode="numeric" value="${prev[k]?prev[k].q:0}"><button type="button" data-d="1">+</button></div>
   <div class="cg-k">×<input type="number" min="0" step="any" class="cgk" disabled value="${ku[k]||u}">kg</div><div class="cg-w">0 kg</div></div>`).join('');
@@ -3131,7 +3131,7 @@ function cgBar(){
   if(sig===_sig) return; _sig=sig;
   document.querySelectorAll('.cg-dock').forEach(e=>e.remove());
   P.forEach(h=>{const a=document.getElementById('active-'+(h.muelle||2)); if(!a) return;
-    a.insertAdjacentHTML('beforebegin',`<div class="cg-dock"><div class="cg-it"><span class="ic">🖨</span><div><b>Imprimir albarán de carta de porte</b><small>BITRON CAMION DIARIO · ${esc(h.matricula)} · ${nf(h.carga.kg)} kg · 3 copias</small></div><button onclick="cgPrint(${h.id})">Imprimir</button></div></div>`);});
+    a.insertAdjacentHTML('beforebegin',`<div class="cg-dock"><div class="cg-it"><span class="ic">🖨</span><div><b>Imprimir albarán</b><small>BITRON CAMION DIARIO · ${esc(h.matricula)} · ${nf(h.carga.kg)} kg · 3 copias</small></div><button onclick="cgPrint(${h.id})">Imprimir</button></div></div>`);});
   if(_seen!==null&&P.some(h=>!_seen.has(h.id))&&typeof beep==='function'){try{beep(2)}catch(_){}}
   _seen=new Set(P.map(h=>h.id));
 }
@@ -3149,7 +3149,7 @@ window.cgList=function(){
   document.getElementById('cg-list').innerHTML=L.length?L.map(h=>`<div class="cg-lst"><div><b>${new Date(h.t_fin).toLocaleDateString('es-ES')} ${fmt(h.t_fin)}</b> · ${esc(h.matricula)}<br><small style="color:var(--text2)">${nf(h.carga.kg)} kg · ${h.carga.units} uds ${h.cartaPend?'· <span style="color:#ff8533">pendiente de imprimir</span>':'· impresa'}</small></div><button class="btn-submit" style="width:auto;padding:8px 14px" onclick="cgPrint(${h.id})">🖨 Imprimir</button></div>`).join(''):'<p style="color:var(--text2)">Todavía no hay cartas de porte.</p>';
   openModal('modal-cartas');
 };
-document.querySelector('.admin-bar .admin-right').insertAdjacentHTML('beforebegin','<button class="nav-btn blue" onclick="cgList()" style="margin:0 8px;align-self:center;height:36px;white-space:nowrap;">🖨 Cartas de porte</button>');
+document.querySelector('.admin-bar .admin-right').insertAdjacentHTML('beforebegin','<button class="nav-btn blue" onclick="cgList()" style="margin:0 8px;align-self:center;height:36px;white-space:nowrap;">🖨 Albaranes</button>');
 
 /* ── Documento: carta de porte (3 copias A4 apaisado) ── */
 window.cgPrint=function(id){
@@ -3178,7 +3178,7 @@ function cartaHTML(h){
 <tr class="tt"><td class="c">CANTIDAD ARTICULOS &nbsp; ${C.items.length}</td><td class="c">CANTIDAD TOTAL BULTOS:</td><td class="c">${C.units}</td><td class="c">${nf(C.kg)}</td><td></td></tr></table>
 <table class="ft"><tr><td>Almacen Yusen:</td><td>Transportista:<br><span class="sm">${esc(h.agencia||'')} · ${esc(h.matricula||'')}</span></td><td>Recibo:</td></tr></table>
 <div class="sm" style="display:flex;justify-content:space-between;margin-top:3px"><span>${fecha} ${hm(h.t_fin)}</span><span>(*) Apilabilidad : 0 = no apilable, 1 = apilable 1 vez, 2 = apilable 2 veces, 3 = apilable 3 veces</span><span></span></div></section>`;
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Carta de porte BITRON ${fecha}</title><style>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Albarán BITRON ${fecha}</title><style>
 @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}
 section{page-break-after:always;width:277mm;height:182mm;position:relative;overflow:hidden;padding-top:5mm}section:last-child{page-break-after:auto}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:2px 5px;font-size:11px;vertical-align:top}th{font-size:8px;font-weight:700;text-align:center}
@@ -6690,6 +6690,878 @@ setInterval(function(){if(get()==='auto')apply('auto')},3600000);
 
   var base = renderReporte;
   renderReporte = function(){ base.apply(this, arguments); try { mejorar(); } catch (e) { console.error('Histórico:', e); } };
+})();
+</script>
+
+<!-- ═══ Plantilla de carta de porte (inerte, se carga en el editor) ═══ -->
+<template id="cp-tpl"><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta de Porte · Yusen Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:        #001533;
+  --navy-mid:    #002B6B;
+  --navy-light:  #1B4FBF;
+  --orange:      #F04E00;
+  --cream:       #F5F2EC;
+  --cream-dk:    #E8E3D9;
+  --ink:         #111827;
+  --muted:       #64748B;
+  --border:      #CBD5E1;
+  --border-lt:   #E2E8F0;
+  --green:       #0D7A52;
+  --panel-bg:    #0D1B2E;
+  --panel-bd:    rgba(255,255,255,0.07);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--navy);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 0% 100%, #0a2040 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 100% 0%, #1a0a00 0%, transparent 60%);
+  min-height: 100vh;
+  color: var(--ink);
+}
+
+/* ─── TOOLBAR ─── */
+.toolbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 54px;
+  background: rgba(0,21,51,0.96); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(240,78,0,0.22);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; z-index: 1000;
+}
+.tb-brand { display: flex; align-items: center; gap: 14px; }
+.tb-logo-wrap { height: 30px; display: flex; align-items: center; }
+.tb-logo-wrap img { height: 30px; width: auto; object-fit: contain; filter: brightness(0) invert(1); }
+.tb-logo-fb { font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:white; letter-spacing:.06em; display:none; }
+.tb-sep { width:1px; height:22px; background:rgba(255,255,255,.12); }
+.tb-title { font-size:13px; font-weight:600; color:rgba(255,255,255,.85); letter-spacing:.02em; }
+.tb-actions { display:flex; gap:8px; align-items:center; }
+
+.save-pill {
+  font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.06em;
+  padding:4px 10px; border-radius:20px; border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.35); transition:all .35s;
+}
+.save-pill.saved  { color:#4ADE80; border-color:rgba(74,222,128,.28); }
+.save-pill.saving { color:#FCD34D; border-color:rgba(252,211,77,.28); }
+
+.tbtn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 14px; border-radius:8px; border:none;
+  font-family:'Sora',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:.05em; text-transform:uppercase; cursor:pointer; transition:all .18s;
+}
+.tbtn-ghost { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.7); }
+.tbtn-ghost:hover { background:rgba(255,255,255,.12); color:white; }
+.tbtn-warn  { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); color:#F87171; }
+.tbtn-warn:hover  { background:rgba(239,68,68,.2); }
+.tbtn-accent { background:var(--orange); color:white; box-shadow:0 2px 12px rgba(240,78,0,.35); }
+.tbtn-accent:hover { background:#FF6220; transform:translateY(-1px); box-shadow:0 4px 20px rgba(240,78,0,.5); }
+
+/* ─── LAYOUT ─── */
+.main { padding-top:74px; padding-bottom:60px; display:flex; flex-direction:column; align-items:center; }
+.workspace {
+  width:100%; max-width:1140px; padding:0 20px;
+  display:grid; grid-template-columns:268px 1fr; gap:20px; align-items:start;
+}
+
+/* ─── SIDE PANEL ─── */
+.side {
+  background:var(--panel-bg); border:1px solid var(--panel-bd);
+  border-radius:14px; padding:18px 16px;
+  position:sticky; top:70px;
+  max-height:calc(100vh - 90px); overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.08) transparent;
+}
+.side-heading {
+  font-family:'IBM Plex Mono',monospace; font-size:8.5px;
+  letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.28);
+  margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,.05);
+}
+.fld { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+.fld:last-child { margin-bottom:0; }
+.fld label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.09em; color:rgba(255,255,255,.38); }
+.fld input, .fld textarea, .fld select {
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
+  border-radius:7px; padding:8px 11px; color:white; width:100%;
+  font-family:'Sora',sans-serif; font-size:12px; outline:none; transition:all .2s;
+}
+.fld input::placeholder, .fld textarea::placeholder { color:rgba(255,255,255,.18); }
+.fld input:focus, .fld textarea:focus, .fld select:focus {
+  border-color:var(--orange); background:rgba(240,78,0,.07);
+  box-shadow:0 0 0 3px rgba(240,78,0,.13);
+}
+.fld textarea { resize:vertical; min-height:58px; }
+.fld select option { background:#0d1b2e; color:white; }
+.side-div { height:1px; background:rgba(255,255,255,.05); margin:4px 0 14px; }
+.side-sec { margin-bottom:18px; }
+
+.totals-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:2px; }
+.total-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:8px; padding:10px; text-align:center; }
+.total-card .tv { font-size:21px; font-weight:700; color:white; }
+.total-card .tl { font-size:8.5px; color:rgba(255,255,255,.3); text-transform:uppercase; letter-spacing:.08em; margin-top:2px; }
+
+/* ─── DOCUMENT SHELL ─── */
+.doc-shell { background:var(--cream); border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.12),0 12px 50px rgba(0,0,0,.4); }
+
+/* ─── PAGE ─── */
+.page { background:white; padding:30px 34px; font-size:10.5px; line-height:1.55; color:var(--ink); }
+
+/* DOC HEADER */
+.doc-header {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom:22px; padding-bottom:18px; border-bottom:2.5px solid var(--navy);
+  position:relative;
+}
+.doc-header::after {
+  content:''; position:absolute; bottom:-5px; left:0;
+  width:52px; height:2.5px; background:var(--orange); border-radius:2px;
+}
+.hdr-left { display:flex; flex-direction:column; gap:8px; }
+.logo-box { display:flex; align-items:center; }
+.logo-box img { max-height:48px; max-width:180px; width:auto; object-fit:contain; }
+.logo-fb { font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600; color:var(--navy); letter-spacing:.04em; display:none; }
+.logo-fb em { color:var(--orange); font-style:normal; }
+.co-info { font-size:8.5px; color:var(--muted); line-height:1.7; }
+.hdr-right { text-align:right; }
+.doc-title { font-family:'Sora',sans-serif; font-size:26px; font-weight:700; color:var(--navy); letter-spacing:-.03em; line-height:1; }
+.doc-num  { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--orange); margin-top:5px; }
+.doc-date { font-size:9.5px; color:var(--muted); margin-top:2px; }
+
+/* META STRIP */
+.meta-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:15px; }
+.meta-card { border-radius:8px; padding:9px 11px; border:1px solid var(--border-lt); background:var(--cream); position:relative; overflow:hidden; }
+.meta-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; }
+.meta-card.blue::before  { background:var(--navy-light); }
+.meta-card.amber::before { background:var(--orange); }
+.meta-card.teal::before  { background:var(--green); }
+.meta-lbl { font-size:7.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; margin-bottom:3px; display:flex; align-items:center; gap:4px; }
+.meta-card.blue  .meta-lbl { color:var(--navy-light); }
+.meta-card.amber .meta-lbl { color:var(--orange); }
+.meta-card.teal  .meta-lbl { color:var(--green); }
+.meta-val { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--navy); min-height:16px; }
+
+/* PARTIES */
+.parties { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:15px; }
+.party { border:1px solid var(--border-lt); border-radius:8px; padding:11px 13px; background:white; }
+.party-hdr { display:flex; align-items:center; gap:8px; margin-bottom:8px; padding-bottom:7px; border-bottom:1px solid var(--cream-dk); }
+.party-badge { width:22px; height:22px; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.party-badge.rem  { background:#EFF6FF; }
+.party-badge.dest { background:#FFF7ED; }
+.party-tag   { font-size:8px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }
+.party-name  { font-size:11.5px; font-weight:600; color:var(--ink); margin-bottom:2px; min-height:15px; }
+.party-detail{ font-size:9.5px; color:var(--muted); line-height:1.6; min-height:13px; }
+.party-nif   { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--navy-light); margin-top:3px; }
+
+/* ADR BANNER */
+.adr-banner {
+  background:#FFF4E5; border:1px solid #FEC89A; border-left:4px solid #EA580C;
+  border-radius:7px; padding:8px 12px; font-size:10px; font-weight:600; color:#9A3412;
+  display:none; align-items:center; gap:8px; margin-bottom:12px;
+}
+.adr-banner.on { display:flex; }
+
+/* SECTION LABEL */
+.sec-lbl { font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--navy-mid); margin-bottom:7px; display:flex; align-items:center; gap:7px; }
+.sec-lbl::before { content:''; display:inline-block; width:14px; height:2px; background:var(--orange); border-radius:2px; }
+
+/* CARGO TABLE */
+.cargo-table { width:100%; border-collapse:separate; border-spacing:0; border-radius:9px; overflow:hidden; border:1px solid var(--border); margin-bottom:13px; font-size:10.5px; }
+.cargo-table thead tr { background:var(--navy); }
+.cargo-table th { padding:9px; font-size:7.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.68); border:none; text-align:left; }
+.cargo-table th:not(:last-child) { border-right:1px solid rgba(255,255,255,.07); }
+
+.cargo-table tbody tr { transition:background .12s; }
+.cargo-table tbody tr:nth-child(odd)  { background:var(--cream); }
+.cargo-table tbody tr:nth-child(even) { background:white; }
+.cargo-table tbody tr:hover           { background:#EFF6FF; }
+
+/* ★ KEY FEATURE: hide empty rows when only 1 row has content */
+.cargo-table tbody tr.hide-empty { display:none; }
+
+.cargo-table td { border:none; border-bottom:1px solid var(--border-lt); padding:8px 9px; vertical-align:middle; }
+.cargo-table td:not(:last-child) { border-right:1px solid var(--border-lt); }
+.cargo-table input { width:100%; border:none; background:transparent; font-family:'Sora',sans-serif; font-size:10.5px; color:var(--ink); outline:none; }
+.cargo-table input::placeholder { color:#C0C9D4; }
+.cargo-table input:focus { background:rgba(27,79,191,.04); border-radius:4px; padding:0 3px; margin:0 -3px; }
+.num-inp { text-align:right; font-family:'IBM Plex Mono',monospace !important; }
+.cargo-table tfoot tr { background:var(--navy-mid); }
+.cargo-table tfoot td { padding:9px; border:none; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:white; }
+.del-btn { background:none; border:none; cursor:pointer; color:#C4CDD8; font-size:13px; padding:2px 5px; border-radius:4px; line-height:1; transition:all .18s; }
+.del-btn:hover { background:#FEE2E2; color:#EF4444; }
+
+/* ADD ROW */
+.add-row { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:8px; background:none; border:1.5px dashed var(--border); border-radius:7px; cursor:pointer; font-family:'Sora',sans-serif; font-size:10.5px; color:var(--muted); transition:all .18s; margin-bottom:14px; }
+.add-row:hover { border-color:var(--navy-light); color:var(--navy-light); background:#EFF6FF; }
+
+/* CONDITIONS */
+.conds { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:14px; }
+.cond { border:1px solid var(--border-lt); border-radius:7px; padding:8px 6px; text-align:center; background:white; }
+.cond .ci { font-size:15px; display:block; margin-bottom:3px; }
+.cond .cn { font-size:7.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.06em; display:block; }
+.cond .cv { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink); font-weight:500; display:block; min-height:14px; margin-top:1px; }
+.cond.active { border-color:var(--green); background:#F0FDF4; }
+.cond.active .cn { color:var(--green); }
+
+/* OBS */
+.obs-box { border:1px solid var(--border-lt); border-radius:7px; padding:10px 12px; background:var(--cream); font-size:10.5px; color:var(--ink); line-height:1.6; min-height:34px; margin-bottom:14px; }
+
+/* LEGAL */
+.legal { font-size:7px; color:#9CA3AF; line-height:1.55; text-align:justify; padding:9px 11px; background:var(--cream); border:1px solid var(--border-lt); border-radius:7px; margin-bottom:18px; }
+
+/* SIGS */
+.sigs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:10px; }
+.sig-box { border:1px solid var(--border); border-radius:7px; padding:9px 11px; min-height:105px; display:flex; flex-direction:column; background:white; }
+.sig-box.dest-sig { border:2px dashed var(--orange); }
+.sig-title { font-size:7.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--navy); text-align:center; margin-bottom:5px; padding-bottom:5px; border-bottom:1px solid var(--border-lt); }
+.sig-box.dest-sig .sig-title { color:var(--orange); }
+.sig-body { font-size:8.5px; color:var(--muted); line-height:1.8; flex-grow:1; }
+.sig-foot { font-size:7px; color:#C4CDD8; text-align:center; padding-top:6px; border-top:1px solid var(--border-lt); letter-spacing:.05em; margin-top:auto; }
+
+/* PAGE FOOTER */
+.page-foot { text-align:center; font-family:'IBM Plex Mono',monospace; font-size:6.5px; letter-spacing:.22em; text-transform:uppercase; color:#C4CDD8; padding-top:10px; border-top:1px solid var(--border-lt); }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; right:22px; background:#0D1B2E; color:white; border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:11px 16px; font-size:12.5px; display:flex; align-items:center; gap:9px; box-shadow:0 8px 30px rgba(0,0,0,.45); transform:translateY(70px); opacity:0; transition:all .3s cubic-bezier(0.34,1.56,0.64,1); z-index:9999; }
+.toast.on { transform:translateY(0); opacity:1; }
+
+/* MODAL */
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(5px); z-index:2000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+.modal-bg.on { opacity:1; pointer-events:all; }
+.modal { background:#0D1B2E; border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:30px 28px; width:420px; max-width:92vw; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+.modal h2 { font-size:19px; font-weight:700; color:white; margin-bottom:8px; }
+.modal p { font-size:12.5px; color:rgba(255,255,255,.45); line-height:1.6; margin-bottom:22px; }
+.modal-btns { display:flex; gap:9px; justify-content:flex-end; }
+
+/* PRINT */
+@media print {
+  body { background:white; }
+  .toolbar, .side, .add-row, .del-btn, .toast, .modal-bg, .no-print { display:none !important; }
+  .main { padding-top:0; }
+  .workspace { display:block; padding:0; }
+  .doc-shell { border-radius:0; box-shadow:none; }
+  .page { padding:18mm 16mm; }
+  .cargo-table input { border:none !important; outline:none !important; }
+  .cargo-table tbody tr.hide-empty { display:none !important; }
+}
+.tbl-wrap{overflow-x:auto;margin-bottom:13px}
+.tbl-wrap .cargo-table{min-width:600px;margin-bottom:0}
+@media (max-width:860px){
+  .workspace{grid-template-columns:1fr;padding:0 10px}
+  .side{position:static;max-height:none}
+  .page{padding:18px 14px}
+  .doc-header{flex-direction:column;gap:10px}
+  .hdr-right{text-align:left}
+  .meta-strip,.parties,.sigs{grid-template-columns:1fr}
+  .conds{grid-template-columns:1fr 1fr}
+  .tb-title,.tb-sep,.tb-logo-wrap,.save-pill{display:none}
+  .toolbar{padding:0 8px;gap:6px}
+  .tbtn{padding:7px 9px;font-size:10px}
+  .tb-actions{gap:5px}
+}
+@media print{.tbl-wrap{overflow:visible}.tbl-wrap .cargo-table{min-width:0}}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="tb-brand">
+    <button class="tbtn tbtn-ghost" onclick="doSave();parent.__cpClose(false)">← Volver</button>
+    <div class="tb-logo-wrap">
+      <img src="logo.png" alt="Yusen Logistics"
+           onerror="this.style.display='none';document.getElementById('tb-fb').style.display='block'">
+      <span class="tb-logo-fb" id="tb-fb">YUSEN·LOGISTICS</span>
+    </div>
+    <div class="tb-sep"></div>
+    <span class="tb-title">Carta de Porte</span>
+  </div>
+  <div class="tb-actions">
+    <span class="save-pill" id="savePill">● guardado</span>
+    <button class="tbtn tbtn-ghost" onclick="resetForm()">↺ Nueva</button>
+    <button class="tbtn tbtn-ghost" onclick="doSave();parent.__cpClose(true)">💾 Guardar</button>
+    <button class="tbtn tbtn-ghost" onclick="doPrint()">🖨 Imprimir</button>
+    <button class="tbtn tbtn-accent" onclick="doPDF()">📄 PDF</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main"><div class="workspace">
+
+  <!-- SIDE -->
+  <div class="side no-print">
+    <div class="side-sec">
+      <div class="side-heading">Referencia &amp; Fecha</div>
+      <div class="fld"><label>Referencia / ID</label><input id="f-ref" type="text" placeholder="YL-2026-XXXX" oninput="upd()" maxlength="30"></div>
+      <div class="fld"><label>Fecha de emisión</label><input id="f-fecha" type="date" oninput="upd()"></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">🏭 Remitente</div>
+      <div class="fld"><label>Empresa</label><input id="f-rem-e" type="text" placeholder="Yusen Logistics Ibérica" oninput="upd()"></div>
+      <div class="fld"><label>Dirección</label><textarea id="f-rem-d" rows="2" placeholder="Carrer de Cal Pi…" oninput="upd()"></textarea></div>
+      <div class="fld"><label>NIF / CIF</label><input id="f-rem-n" type="text" placeholder="W0366192C" oninput="upd()"></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">📦 Destinatario</div>
+      <div class="fld"><label>Empresa</label><input id="f-dest-e" type="text" placeholder="Empresa Destino, S.L." oninput="upd()"></div>
+      <div class="fld"><label>Dirección</label><textarea id="f-dest-d" rows="2" placeholder="Dirección de entrega…" oninput="upd()"></textarea></div>
+      <div class="fld"><label>Contacto</label><input id="f-dest-c" type="text" placeholder="Nombre / teléfono" oninput="upd()"></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">🚛 Transportista</div>
+      <div class="fld"><label>Nombre conductor</label><input id="f-tr-n" type="text" placeholder="Nombre completo" oninput="upd()"></div>
+      <div class="fld"><label>Matrícula</label><input id="f-tr-m" type="text" placeholder="0000-XXX" style="text-transform:uppercase" oninput="upd()" maxlength="12"></div>
+      <div class="fld"><label>DNI / NIE</label><input id="f-tr-d" type="text" placeholder="00000000X" oninput="upd()"></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">📦 Bultos &amp; Peso</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fld"><label>Bultos (total)</label><input id="f-bultos" type="number" min="0" placeholder="0" oninput="syncBultos()"></div>
+        <div class="fld"><label>Peso total (Kg)</label><input id="f-peso" type="number" min="0" step="0.01" placeholder="0.00" oninput="syncPeso()"></div>
+      </div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">⚙ Condiciones</div>
+      <div class="fld"><label>Temperatura (°C)</label><input id="f-temp" type="text" placeholder="ej: 2°C – 8°C" oninput="upd()"></div>
+      <div class="fld">
+        <label>ADR – Mercancías peligrosas</label>
+        <select id="f-adr" onchange="upd()">
+          <option value="">No aplica</option>
+          <option>Clase 1 – Explosivos</option>
+          <option>Clase 2 – Gases</option>
+          <option>Clase 3 – Líquidos inflamables</option>
+          <option>Clase 4 – Sólidos inflamables</option>
+          <option>Clase 6 – Sustancias tóxicas</option>
+          <option>Clase 8 – Corrosivos</option>
+          <option>Clase 9 – Varios</option>
+        </select>
+      </div>
+      <div class="fld"><label>Seguro declarado (€)</label><input id="f-seg" type="number" placeholder="0.00" min="0" step="0.01" oninput="upd()"></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">💬 Observaciones</div>
+      <div class="fld"><textarea id="f-obs" rows="3" placeholder="Instrucciones especiales…" oninput="upd()"></textarea></div>
+    </div>
+    <div class="side-div"></div>
+    <div class="side-sec">
+      <div class="side-heading">Totales calculados</div>
+      <div class="totals-grid">
+        <div class="total-card"><div class="tv" id="s-b">0</div><div class="tl">Bultos</div></div>
+        <div class="total-card"><div class="tv" id="s-p">0</div><div class="tl">Kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT -->
+  <div class="doc-shell"><div class="page">
+
+    <!-- HEADER -->
+    <div class="doc-header">
+      <div class="hdr-left">
+        <div class="logo-box">
+          <img src="logo.png" alt="Yusen Logistics"
+               onerror="this.style.display='none';document.getElementById('logo-fb').style.display='block'">
+          <div class="logo-fb" id="logo-fb">YUSEN<em>·</em>LOGISTICS</div>
+        </div>
+        <div class="co-info">
+          Yusen Logistics France (Ibérica), S.A.<br>
+          Carrer de Cal Pi de l'Olla, 37-39, ZAL II · 08820 El Prat de Llobregat<br>
+          NIF: W0366192C · Tel: +34 93X XXX XXX
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="doc-title">CARTA DE PORTE</div>
+        <div class="doc-num"  id="d-ref">—</div>
+        <div class="doc-date" id="d-fecha">—</div>
+      </div>
+    </div>
+
+    <!-- META -->
+    <div class="meta-strip">
+      <div class="meta-card blue"><div class="meta-lbl">📦 Bultos totales</div><div class="meta-val" id="d-mb">—</div></div>
+      <div class="meta-card amber"><div class="meta-lbl">⚖ Peso total (Kg)</div><div class="meta-val" id="d-mp">—</div></div>
+      <div class="meta-card teal"><div class="meta-lbl">🔒 Valor declarado</div><div class="meta-val" id="d-ms">—</div></div>
+    </div>
+
+    <!-- PARTIES -->
+    <div class="parties">
+      <div class="party">
+        <div class="party-hdr"><div class="party-badge rem">🏭</div><div class="party-tag">Cargador / Remitente</div></div>
+        <div class="party-name"   id="d-re">Yusen Logistics France (Ibérica), S.A.</div>
+        <div class="party-detail" id="d-rd">Carrer de Cal Pi de l'Olla, 37-39<br>08820 El Prat de Llobregat</div>
+        <div class="party-nif"    id="d-rn">NIF: W0366192C</div>
+      </div>
+      <div class="party">
+        <div class="party-hdr"><div class="party-badge dest">📦</div><div class="party-tag">Destinatario / Consignatario</div></div>
+        <div class="party-name"   id="d-de">—</div>
+        <div class="party-detail" id="d-dd">—</div>
+        <div class="party-detail" id="d-dc" style="margin-top:3px"></div>
+      </div>
+    </div>
+
+    <!-- ADR -->
+    <div class="adr-banner" id="d-adr">⚠️ MERCANCÍA PELIGROSA (ADR) — <span id="d-adr-c"></span> — Consultar documentación ADR antes del transporte.</div>
+
+    <!-- TABLE -->
+    <div class="sec-lbl">Descripción de la Mercancía</div>
+    <div class="tbl-wrap"><table class="cargo-table">
+      <thead><tr>
+        <th style="width:36%">Descripción</th>
+        <th style="width:8%;text-align:right">Bultos</th>
+        <th style="width:10%;text-align:right">Peso (Kg)</th>
+        <th style="width:9%;text-align:right">Vol. (m³)</th>
+        <th style="width:14%">Ref. artículo</th>
+        <th style="width:17%">Observaciones</th>
+        <th style="width:6%;text-align:center" class="no-print">✕</th>
+      </tr></thead>
+      <tbody id="ctb"></tbody>
+      <tfoot><tr>
+        <td>TOTALES</td>
+        <td style="text-align:right" id="ft-b">0</td>
+        <td style="text-align:right" id="ft-p">0</td>
+        <td style="text-align:right" id="ft-v">0.000</td>
+        <td colspan="3"></td>
+      </tr></tfoot>
+    </table></div>
+
+    <button class="add-row no-print" onclick="addRow()">＋ Añadir línea</button>
+
+    <!-- CONDITIONS -->
+    <div class="sec-lbl">Condiciones Especiales</div>
+    <div class="conds">
+      <div class="cond" id="c-temp"><span class="ci">🌡</span><span class="cn">Temperatura</span><span class="cv" id="cv-t">—</span></div>
+      <div class="cond" id="c-adr"><span class="ci">⚠️</span><span class="cn">ADR</span><span class="cv" id="cv-a">No aplica</span></div>
+      <div class="cond"><span class="ci">📜</span><span class="cn">Régimen</span><span class="cv">Nacional</span></div>
+      <div class="cond"><span class="ci">⚖</span><span class="cn">Ley</span><span class="cv">15/2009</span></div>
+    </div>
+
+    <!-- OBS -->
+    <div class="sec-lbl">Instrucciones / Observaciones</div>
+    <div class="obs-box" id="d-obs">—</div>
+
+    <!-- LEGAL -->
+    <div class="legal">
+      El presente transporte se realiza al amparo de la Ley 15/2009, de 11 de noviembre, del Contrato de Transporte Terrestre de Mercancías y, en caso de transporte internacional, bajo el Convenio CMR (Ginebra, 1956). La responsabilidad del transportista queda limitada según los índices legales vigentes (IPREM / Derechos Especiales de Giro). El cargador declara que el contenido de los bultos no incluye mercancías peligrosas (ADR) salvo declaración expresa. La aceptación de la presente carta de porte implica conformidad con las condiciones generales de transporte de Yusen Logistics France (Ibérica), S.A.
+    </div>
+
+    <!-- SIGNATURES -->
+    <div class="sigs">
+      <div class="sig-box">
+        <div class="sig-title">Cargador / Remitente</div>
+        <div class="sig-body" id="d-sr">Yusen Logistics France (Ibérica), S.A.<br>NIF: W0366192C</div>
+        <div class="sig-foot">Firma y Sello</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">Transportista / Conductor</div>
+        <div class="sig-body" id="d-st">Nombre: —<br>Matrícula: —<br>DNI: —</div>
+        <div class="sig-foot">Firma y Sello</div>
+      </div>
+      <div class="sig-box dest-sig">
+        <div class="sig-title">Destinatario (Recibí)</div>
+        <div class="sig-body">Fecha y hora de recepción:<br>&nbsp;<br>Nombre:</div>
+        <div class="sig-foot">Firma y Sello</div>
+      </div>
+    </div>
+
+    <div class="page-foot">Copia Control Logístico · Yusen Logistics France (Ibérica) · <span id="d-fr"></span></div>
+
+  </div></div><!-- /page /doc-shell -->
+
+</div></div><!-- /workspace /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="t-msg">✓ Guardado</span></div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>¿Nueva carta?</h2>
+    <p>Se borrarán todos los datos actuales. Esta acción no se puede deshacer.</p>
+    <div class="modal-btns">
+      <button class="tbtn tbtn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="tbtn tbtn-warn"  onclick="doReset()">Sí, borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+let rows = [];
+let saveT = null;
+let userAddedRow = false;
+const SK = 'yl_carta_v3';
+
+/* ── INIT ── */
+addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+  let d = null; try { d = parent.__cpPayload; } catch(e) {}
+  if (d) { try { restore(d); } catch(e) { rows = []; initRows(); } } else { initRows(); }
+  upd();
+  ['input','change'].forEach(ev => document.addEventListener(ev, () => { try { parent.__cpTouch(); } catch(e) {} }));
+  document.addEventListener('click', e => { if (e.target.closest('.del-btn,.add-row')) { try { parent.__cpTouch(); } catch(_) {} } });
+});
+
+function initRows() { for (let i=0;i<4;i++) pushRow(); renderTable(); }
+function pushRow()  { rows.push({ id: Date.now()+Math.random(), desc:'', bultos:'', peso:'', vol:'', ref:'', obs:'' }); }
+
+/* ── ROW MANAGEMENT ── */
+function addRow() {
+  userAddedRow = true;
+  pushRow(); renderTable(); upd();
+  setTimeout(() => {
+    const l = document.querySelectorAll('#ctb tr:last-child input');
+    if (l[0]) l[0].focus();
+  }, 40);
+}
+
+function deleteRow(id) {
+  rows = rows.filter(r => r.id !== id);
+  renderTable(); upd();
+}
+
+function renderTable() {
+  const tb = document.getElementById('ctb');
+  tb.innerHTML = '';
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.dataset.rid = row.id;
+    tr.innerHTML = `
+      <td><input class="ri" data-f="desc"   type="text"   placeholder="Descripción de la mercancía" value="${x(row.desc)}"></td>
+      <td><input class="ri num-inp" data-f="bultos" type="number" min="0"            placeholder="0"     value="${x(row.bultos)}"></td>
+      <td><input class="ri num-inp" data-f="peso"   type="number" min="0" step=".01" placeholder="0.00"  value="${x(row.peso)}"></td>
+      <td><input class="ri num-inp" data-f="vol"    type="number" min="0" step=".001"placeholder="0.000" value="${x(row.vol)}"></td>
+      <td><input class="ri" data-f="ref"    type="text"   placeholder="REF-XXX" value="${x(row.ref)}"></td>
+      <td><input class="ri" data-f="obs"    type="text"   placeholder="Nota…"   value="${x(row.obs)}"></td>
+      <td class="no-print" style="text-align:center"><button class="del-btn" onclick="deleteRow(${row.id})">✕</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  tb.querySelectorAll('.ri').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const id = +e.target.closest('tr').dataset.rid;
+      const f  = e.target.dataset.f;
+      const r  = rows.find(r => r.id === id);
+      if (r) {
+        r[f] = e.target.value;
+        updTotalsOnly();
+        applyEmptyVisibility();
+        scheduleSave();
+      }
+    });
+  });
+
+  applyEmptyVisibility();
+}
+
+/* ── HIDE EMPTY ROWS ──────────────────────────────────────────
+   If only 1 (or 0) rows have any content → hide blank rows.
+   If 2+ rows have content → show every row normally.
+─────────────────────────────────────────────────────────────── */
+function hasContent(r) {
+  return !!(r.desc || r.bultos || r.peso || r.vol || r.ref || r.obs);
+}
+
+function applyEmptyVisibility() {
+  // If the user has manually added rows, never hide any row
+  if (userAddedRow) {
+    document.querySelectorAll('#ctb tr').forEach(tr => tr.classList.remove('hide-empty'));
+    return;
+  }
+  const filled = rows.filter(hasContent).length;
+  document.querySelectorAll('#ctb tr').forEach((tr, i) => {
+    const row = rows[i];
+    if (!row) return;
+    tr.classList.toggle('hide-empty', filled <= 1 && !hasContent(row) && !(filled === 0 && i === 0));
+  });
+}
+
+function x(s) { return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* ── TOTALS ── */
+function tots() {
+  let b=0,p=0,v=0;
+  rows.forEach(r => { b += +r.bultos||0; p += +r.peso||0; v += +r.vol||0; });
+  return { b, p: p.toFixed(2), v: v.toFixed(3) };
+}
+
+/* ── SYNC PANEL FIELDS ↔ FIRST ROW ── */
+function syncBultos() {
+  if (rows.filter(hasContent).length > 1) { syncPanelFromRows(); toast('Con varias líneas, edita los bultos en la tabla','#FCD34D'); return; }
+  const val = document.getElementById('f-bultos')?.value || '';
+  if (rows[0]) { rows[0].bultos = val; renderTable(); updTotalsOnly(); scheduleSave(); }
+}
+function syncPeso() {
+  if (rows.filter(hasContent).length > 1) { syncPanelFromRows(); toast('Con varias líneas, edita el peso en la tabla','#FCD34D'); return; }
+  const val = document.getElementById('f-peso')?.value || '';
+  if (rows[0]) { rows[0].peso = val; renderTable(); updTotalsOnly(); scheduleSave(); }
+}
+function syncPanelFromRows() {
+  const tt = tots();
+  const fb = document.getElementById('f-bultos');
+  const fp = document.getElementById('f-peso');
+  if (fb) fb.value = tt.b || '';
+  if (fp) fp.value = (+tt.p) ? tt.p : '';
+}
+
+/* ── UPDATE TOTALS ONLY (used when editing table rows) ── */
+function updTotalsOnly() {
+  const tt = tots();
+  const t  = (id,txt) => { const e=document.getElementById(id); if(e) e.textContent=txt; };
+  t('ft-b', tt.b||'0'); t('ft-p', tt.p); t('ft-v', tt.v);
+  t('s-b', tt.b||'0');
+  t('s-p', tt.p.replace(/\.00$/,''));
+  t('d-mb', tt.b ? tt.b+' ud.' : '—');
+  t('d-mp', tt.p!=='0.00' ? tt.p+' Kg' : '—');
+}
+
+/* ── UPDATE DOCUMENT ── */
+function upd() {
+  const g  = id => document.getElementById(id)?.value || '';
+  const t  = (id,txt) => { const e=document.getElementById(id); if(e) e.textContent=txt; };
+  const h  = (id,htm) => { const e=document.getElementById(id); if(e) e.innerHTML=htm; };
+
+  const ref   = g('f-ref')||'—';
+  const fecha = g('f-fecha');
+  const adr   = g('f-adr');
+  const temp  = g('f-temp');
+  const seg   = g('f-seg');
+
+  t('d-ref',   ref!=='—' ? 'REF: '+ref : '—');
+  t('d-fecha', fecha ? fmtDate(fecha) : '—');
+  t('d-fr',    ref!=='—' ? ref : '');
+
+  t('d-re', g('f-rem-e')||"Yusen Logistics France (Ibérica), S.A.");
+  h('d-rd', (g('f-rem-d')||"Carrer de Cal Pi de l'Olla, 37-39<br>08820 El Prat de Llobregat").replace(/\n/g,'<br>'));
+  t('d-rn', g('f-rem-n') ? 'NIF: '+g('f-rem-n') : 'NIF: W0366192C');
+  t('d-de', g('f-dest-e')||'—');
+  h('d-dd', (g('f-dest-d')||'—').replace(/\n/g,'<br>'));
+  t('d-dc', g('f-dest-c')||'');
+
+  h('d-sr', `${g('f-rem-e')||'Yusen Logistics France (Ibérica), S.A.'}<br>NIF: ${g('f-rem-n')||'W0366192C'}`);
+  h('d-st', `Nombre: ${g('f-tr-n')||'—'}<br>Matrícula: ${g('f-tr-m')||'—'}<br>DNI: ${g('f-tr-d')||'—'}`);
+
+  const tt = tots();
+  t('ft-b', tt.b||'0'); t('ft-p', tt.p); t('ft-v', tt.v);
+  t('s-b', tt.b||'0');
+  t('s-p', tt.p.replace(/\.00$/,''));
+  t('d-mb', tt.b ? tt.b+' ud.' : '—');
+  t('d-mp', tt.p!=='0.00' ? tt.p+' Kg' : '—');
+  t('d-ms', seg ? '€ '+parseFloat(seg).toLocaleString('es-ES',{minimumFractionDigits:2}) : '—');
+
+  document.getElementById('d-adr').classList.toggle('on', !!adr);
+  t('d-adr-c', adr);
+  t('cv-a', adr||'No aplica');
+  document.getElementById('c-adr').classList.toggle('active', !!adr);
+  t('cv-t', temp||'—');
+  document.getElementById('c-temp').classList.toggle('active', !!temp);
+  t('d-obs', g('f-obs')||'—');
+
+  applyEmptyVisibility();
+  scheduleSave();
+}
+
+function fmtDate(s) {
+  return new Date(s+'T00:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+/* ── AUTO-SAVE ── */
+function scheduleSave() {
+  const p = document.getElementById('savePill');
+  p.textContent='● guardando…'; p.className='save-pill saving';
+  clearTimeout(saveT); saveT = setTimeout(doSave, 1000);
+}
+function doSave() {
+  const fields={};
+  ['f-ref','f-fecha','f-rem-e','f-rem-d','f-rem-n',
+   'f-dest-e','f-dest-d','f-dest-c','f-tr-n','f-tr-m','f-tr-d',
+   'f-temp','f-adr','f-seg','f-obs','f-bultos','f-peso'
+  ].forEach(id => { const e=document.getElementById(id); if(e) fields[id]=e.value; });
+  try { parent.__cpSave({fields,rows}); } catch(e) {}
+  const p = document.getElementById('savePill');
+  p.textContent='● guardado'; p.className='save-pill saved';
+}
+function restore(data) {
+  if (data.fields) Object.entries(data.fields).forEach(([id,v]) => { const e=document.getElementById(id); if(e) e.value=v; });
+  rows = data.rows?.length ? data.rows : [];
+  if (!rows.length) initRows(); else renderTable();
+  syncPanelFromRows();
+}
+
+/* ── RESET ── */
+function resetForm() { document.getElementById('modal').classList.add('on'); }
+function closeModal() { document.getElementById('modal').classList.remove('on'); }
+function doReset() {
+  closeModal(); try { parent.__cpTouch(); } catch(e) {}
+  ['f-ref','f-rem-e','f-rem-d','f-rem-n','f-dest-e','f-dest-d','f-dest-c',
+   'f-tr-n','f-tr-m','f-tr-d','f-temp','f-seg','f-obs'
+  ].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  document.getElementById('f-adr').value='';
+  document.getElementById('f-fecha').value=new Date().toISOString().split('T')[0];
+  const fb=document.getElementById('f-bultos'); if(fb) fb.value='';
+  const fp=document.getElementById('f-peso');   if(fp) fp.value='';
+  rows=[]; userAddedRow=false; initRows(); upd();
+  toast('🆕 Nueva carta iniciada','#60A5FA');
+}
+
+/* ── PDF ── */
+function doPrint() { try { parent.__cpPrinted(); } catch(e) {} window.print(); }
+function doPDF() {
+  toast('🖨 Preparando PDF…','#FCD34D');
+  setTimeout(doPrint,350);
+}
+
+/* ── TOAST ── */
+let toastT2;
+function toast(msg,color='white') {
+  const el=document.getElementById('toast'), m=document.getElementById('t-msg');
+  m.textContent=msg; m.style.color=color;
+  el.classList.add('on'); clearTimeout(toastT2);
+  toastT2=setTimeout(()=>el.classList.remove('on'),2700);
+}
+
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+</script>
+</body>
+</html></template>
+
+<style id="cp-style">
+#modal-cartas .modal-box{max-width:660px}
+.cp-tabs{display:flex;gap:6px;margin:0 0 12px}
+.cp-tabs button{flex:1;min-height:44px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text2,#9ab);font-weight:700;font-size:13px;cursor:pointer}
+.cp-tabs button.on{background:rgba(255,102,0,.16);border-color:rgba(255,102,0,.5);color:#ff8533}
+.cp-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cg-lst .cp-btns button{margin-left:0}
+.cp-b{width:auto!important;padding:8px 12px!important;font-size:12px!important;white-space:nowrap}
+.cp-b2{background:rgba(27,79,191,.25)!important;border:1px solid rgba(96,165,250,.5)!important;color:#93c5fd!important;box-shadow:none!important}
+.cp-b3{background:none!important;border:1px solid rgba(239,68,68,.35)!important;color:#f87171!important;box-shadow:none!important;padding:8px 10px!important}
+.cp-new{margin-bottom:10px}
+.cp-vacio{color:var(--text2);font-size:13px;padding:6px 0}
+#modal-cpedit{z-index:1200}
+#modal-cpedit .modal-box{max-width:none!important;width:100vw!important;height:100dvh!important;max-height:none!important;padding:0!important;border:0;border-radius:0!important;overflow:hidden;animation:none}
+#modal-cpedit iframe{display:block;width:100%;height:100%;border:0;background:#001533}
+@media(max-width:560px){.cg-lst{flex-wrap:wrap}.cp-btns{margin-left:0;width:100%;justify-content:stretch}.cp-btns .cp-b{flex:1}}
+</style>
+
+<script id="cp-script">
+(function(){
+const LSK='yusen_cartas_libres';
+const nf=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const libres=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'[]')}catch(_){return []}};
+const setLibres=a=>{try{localStorage.setItem(LSK,JSON.stringify(a))}catch(_){showToast('⚠ No se pudo guardar en este dispositivo')}};
+const refDe=d=>{d=new Date(d);return 'YL-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());};
+const REM_D="Carrer de Cal Pi de l'Olla, 37-39\n08820 El Prat de Llobregat";
+let cur=null, tab='alb';
+
+function baseFields(d){return {'f-ref':refDe(d),'f-fecha':isoLocal(d),'f-rem-e':'Yusen Logistics France (Ibérica), S.A.','f-rem-d':REM_D,'f-rem-n':'W0366192C','f-dest-e':'','f-dest-d':'','f-dest-c':'','f-tr-n':'','f-tr-m':'','f-tr-d':'','f-temp':'','f-adr':'','f-seg':'','f-obs':'','f-bultos':'','f-peso':''};}
+function dataFromCarga(h){
+  const C=h.carga, f=new Date(h.t_fin||Date.now()), F=baseFields(f);
+  Object.assign(F,{'f-dest-e':'BITRON ESPAÑA','f-dest-d':'Calle Ifni 24-30\n08930 Sant Adrià de Besòs','f-tr-n':C.conductor||h.chofer||'','f-tr-m':h.matricula||'',
+    'f-bultos':String(C.units||''),'f-peso':String(Math.round((C.kg||0)*100)/100),
+    'f-obs':'Carga BITRON CAMIÓN DIARIO'+(C.sr?' · N° SR '+C.sr:'')+(h.agencia?' · Transportista: '+h.agencia:'')});
+  const rows=(C.items||[]).map((i,n)=>({id:Date.now()+n+Math.random(),desc:i.k,bultos:String(i.q),peso:String(Math.round(i.w*100)/100),vol:'',ref:'',obs:'Apilab. '+i.ap}));
+  return {fields:F,rows};
+}
+function resumen(d){let b=0,p=0;((d&&d.rows)||[]).forEach(r=>{b+=+r.bultos||0;p+=+r.peso||0});return{b,p};}
+
+/* ── Editor (plantilla en iframe aislado) ── */
+document.body.insertAdjacentHTML('beforeend','<div class="modal-overlay" id="modal-cpedit"><div class="modal-box"><iframe id="cp-frame" title="Carta de porte"></iframe></div></div>');
+const modalEd=document.getElementById('modal-cpedit'), frame=document.getElementById('cp-frame');
+function abrirEditor(c){
+  cur=Object.assign({touched:false,force:false,opened:true},c);
+  window.__cpPayload=c.data;
+  frame.srcdoc='<!DOCTYPE html>'+document.getElementById('cp-tpl').innerHTML;
+  openModal('modal-cpedit');
+}
+window.__cpSave=d=>{ if(cur) cur.data=d; };
+window.__cpTouch=()=>{ if(cur) cur.touched=true; };
+window.__cpPrinted=()=>{ if(cur){ cur.imp=Date.now(); cur.touched=true; } };
+window.__cpClose=force=>{ if(cur&&force) cur.force=true; closeModal('modal-cpedit'); };
+function persist(){
+  if(!cur||!cur.data||!(cur.touched||cur.force)) return false;
+  const rec={data:cur.data,t:Date.now(),imp:cur.imp||(cur.prev&&cur.prev.imp)||0};
+  if(cur.kind==='carga'){
+    const h=historico.find(x=>x.id===cur.id); if(!h) return false;
+    h.cartaPorte=rec; try{broadcastState();}catch(_){}
+  } else {
+    const a=libres(); if(!cur.id) cur.id=Date.now();
+    const i=a.findIndex(x=>x.id===cur.id), r=Object.assign({id:cur.id},rec);
+    if(i>=0) a[i]=r; else a.unshift(r);
+    setLibres(a.slice(0,100));
+  }
+  return true;
+}
+new MutationObserver(()=>{
+  if(modalEd.classList.contains('open')||!cur||!cur.opened) return;
+  cur.opened=false; const ok=persist(); cur=null;
+  frame.removeAttribute('srcdoc'); frame.src='about:blank';
+  if(ok) showToast('✓ Carta de porte guardada');
+  render();
+}).observe(modalEd,{attributes:true,attributeFilter:['class']});
+
+/* ── Acciones ── */
+window.cpNueva=function(){ abrirEditor({kind:'libre',id:null,data:{fields:baseFields(new Date()),rows:[]}}); };
+window.cpDesdeCarga=function(id){
+  const h=historico.find(x=>x.id===id); if(!h||!h.carga) return showToast('No encuentro esa carga');
+  if(h.cartaPorte) abrirEditor({kind:'carga',id,data:h.cartaPorte.data,prev:h.cartaPorte});
+  else abrirEditor({kind:'carga',id,data:dataFromCarga(h)});
+};
+window.cpAbrir=function(kind,id){
+  if(kind==='carga') return cpDesdeCarga(id);
+  const r=libres().find(x=>x.id===id); if(!r) return showToast('No encuentro esa carta');
+  abrirEditor({kind:'libre',id,data:r.data,prev:r});
+};
+window.cpBorrar=function(id){
+  if(!confirm('¿Eliminar esta carta de porte?')) return;
+  setLibres(libres().filter(x=>x.id!==id)); render();
+};
+
+/* ── Modal «Albaranes Butrón»: pestañas ── */
+const box=document.querySelector('#modal-cartas .modal-box'), lst=document.getElementById('cg-list');
+box.querySelector('.modal-header').insertAdjacentHTML('afterend','<div class="cp-tabs"><button type="button" data-t="alb">🖨 Albaranes</button><button type="button" data-t="cp">📄 Cartas de porte</button></div>');
+lst.insertAdjacentHTML('afterend','<div id="cp-pane" style="display:none"></div>');
+const pane=document.getElementById('cp-pane');
+box.querySelector('.cp-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'); if(b){tab=b.dataset.t; render();}});
+
+function render(){
+  box.querySelectorAll('.cp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  lst.style.display=tab==='alb'?'':'none'; pane.style.display=tab==='cp'?'':'none';
+  if(tab==='alb') renderAlb(); else renderCP();
+}
+function renderAlb(){
+  const L=historico.filter(h=>h.carga).sort((a,b)=>new Date(b.t_fin)-new Date(a.t_fin)).slice(0,30);
+  lst.innerHTML=L.length?L.map(h=>`<div class="cg-lst"><div><b>${new Date(h.t_fin).toLocaleDateString('es-ES')} ${fmt(h.t_fin)}</b> · ${esc(h.matricula)}<br><small style="color:var(--text2)">${nf(h.carga.kg)} kg · ${h.carga.units} uds ${h.cartaPend?'· <span style="color:#ff8533">albarán pendiente de imprimir</span>':'· albarán impreso'}${h.cartaPorte?' · carta de porte ✓':''}</small></div><div class="cp-btns"><button class="btn-submit cp-b" onclick="cgPrint(${h.id})">🖨 Albarán</button><button class="btn-submit cp-b cp-b2" onclick="cpDesdeCarga(${h.id})">📄 Carta de porte</button></div></div>`).join(''):'<p class="cp-vacio">Todavía no hay albaranes.</p>';
+}
+function renderCP(){
+  const items=[];
+  historico.forEach(h=>{ if(h.cartaPorte) items.push({kind:'carga',id:h.id,r:h.cartaPorte}); });
+  libres().forEach(r=>items.push({kind:'libre',id:r.id,r}));
+  items.sort((a,b)=>b.r.t-a.r.t);
+  pane.innerHTML='<button class="btn-submit cp-new" onclick="cpNueva()">＋ Nueva carta de porte</button>'+
+   '<p class="cp-vacio" style="margin:0 0 8px">Para generar una desde una carga, pulsa «📄 Carta de porte» en la pestaña Albaranes.</p>'+
+   (items.length?items.map(({kind,id,r})=>{
+     const F=(r.data&&r.data.fields)||{}, s=resumen(r.data), f=F['f-fecha']?new Date(F['f-fecha']+'T00:00:00').toLocaleDateString('es-ES'):'';
+     return `<div class="cg-lst"><div><b>${esc(F['f-ref']||'Sin referencia')}</b> · ${f}<br><small style="color:var(--text2)">${esc(F['f-dest-e']||'Sin destinatario')} · ${s.b} bultos · ${nf(s.p)} kg · ${r.imp?'impresa':'borrador'}${kind==='carga'?' · de carga '+esc(F['f-tr-m']||''):''}</small></div><div class="cp-btns"><button class="btn-submit cp-b" onclick="cpAbrir('${kind}',${id})">✎ Abrir</button>${kind==='libre'?`<button class="btn-submit cp-b cp-b3" onclick="cpBorrar(${id})" title="Eliminar">✕</button>`:''}</div></div>`;
+   }).join(''):'<p class="cp-vacio">Todavía no hay cartas de porte guardadas.</p>');
+}
+window.cgList=function(){ tab='alb'; render(); openModal('modal-cartas'); };
 })();
 </script>
 </body></html>

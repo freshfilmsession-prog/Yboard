@@ -5353,6 +5353,12 @@ render();caduca();setInterval(caduca,60000);
 @media print{#pg{display:none!important}}
 </style>
 
+<!-- Plumitas encendida / apagada (Opciones). De serie: apagada -->
+<style>html:not([data-plumitas="on"]) #pg{display:none!important}</style>
+<script>
+try{if(localStorage.getItem('yb_plumitas')==='1')document.documentElement.setAttribute('data-plumitas','on')}catch(e){}
+window.__pgOn=function(){return document.documentElement.getAttribute('data-plumitas')==='on'};
+</script>
 <div id="pg" data-lv="0" role="img" aria-label="Coo, la paloma del registro por QR">
   <div class="pg-bub"><div class="pg-msg"></div><div class="pg-hearts"></div></div>
   <div class="pg-box">
@@ -5447,8 +5453,8 @@ function leer(){
   }catch(_){}
   return nuevo;
 }
-function anim(cls,ms){const hw=pg.querySelector('.pg-hw');hw.classList.remove('hop','shake','spin');void hw.getBBox();hw.classList.add(cls);setTimeout(()=>hw.classList.remove(cls),ms)}
-function flotar(txt){const e=document.createElement('span');e.className='pg-fl';e.textContent=txt;pg.querySelector('.pg-box').appendChild(e);setTimeout(()=>e.remove(),1500)}
+function anim(cls,ms){if(!window.__pgOn())return;const hw=pg.querySelector('.pg-hw');hw.classList.remove('hop','shake','spin');void hw.getBBox();hw.classList.add(cls);setTimeout(()=>hw.classList.remove(cls),ms)}
+function flotar(txt){if(!window.__pgOn())return;const e=document.createElement('span');e.className='pg-fl';e.textContent=txt;pg.querySelector('.pg-box').appendChild(e);setTimeout(()=>e.remove(),1500)}
 function msg(){
   const el=pg.querySelector('.pg-msg');
   const lv=+pg.dataset.lv;
@@ -5573,7 +5579,7 @@ inj(svg,null,'<g class="x-orb"><text x="36" y="32" font-size="13" fill="#ffd54a"
 /* ── motor de partículas ── */
 const W=360,H=300,dpr=Math.min(2,window.devicePixelRatio||1),g=cv.getContext('2d');cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
 const P=[],COL=['#ff6b9a','#ffd54a','#6fd3ff','#b79cf5','#7be0a8','#fff'];
-const add=o=>{if(P.length<260)P.push(Object.assign({l:0,m:70,vx:0,vy:0,gv:0,r:0,vr:0,z:4,c:'#fff',t:'c',dr:1},o))};
+const add=o=>{if(window.__pgOn()&&P.length<260)P.push(Object.assign({l:0,m:70,vx:0,vy:0,gv:0,r:0,vr:0,z:4,c:'#fff',t:'c',dr:1},o))};
 function pt(){const a=cv.getBoundingClientRect(),b=box.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2,fy:b.top-a.top+b.height*.91,s:b.width/100}}
 const splash=(x,y)=>{for(let i=0;i<3;i++)add({x,y,vx:rand(-1.2,1.2),vy:-rand(1.5,3),gv:.25,m:16,z:2,c:'#9fd6ff'});add({t:'o',x,y,m:22,z:3,c:'#9fd6ff'})};
 const hearts=n=>{const p=pt();for(let i=0;i<n;i++)add({t:'h',x:p.x+rand(-22,22),y:p.y-p.s*28,vx:rand(-.6,.6),vy:-rand(1.4,2.4),m:62,z:5,c:'#ff5c8a'})};
@@ -5594,7 +5600,7 @@ function draw(){g.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const q=P[i]
  else{g.beginPath();g.arc(0,0,q.z*a+.6,0,7);g.fill()}
  g.restore()}g.globalAlpha=1}
 let fr=0;
-setInterval(()=>{if(document.hidden)return;fr++;const lv=+pg.dataset.lv,p=pt();
+setInterval(()=>{if(document.hidden||!window.__pgOn())return;fr++;const lv=+pg.dataset.lv,p=pt();
  if(lv===0&&fr%3===0)add({t:'d',x:p.x+rand(-26,26),y:p.y-p.s*52,vy:4.6,m:80,gy:p.fy+1,c:'#8fd3ff'});
  if(lv===2&&fr%9===0)add({x:p.x+rand(-44,44),y:p.fy-rand(0,70),vy:-.4,m:60,z:2.2,c:'#ffe08a'});
  if(lv===3&&fr%16===0)notes(1);
@@ -5640,7 +5646,7 @@ const firework=()=>{const p=pt(),x=p.x+rand(-70,50),y=p.y-rand(60,110),c=pick(CO
 const surp=()=>{pg.classList.add('su');setTimeout(()=>pg.classList.remove('su'),1200)};
 /* ── sonidos (WebAudio, sin archivos; apagados por defecto) ── */
 let AC=null,snd=false;try{snd=localStorage.getItem('pg_snd')==='1'}catch(_){}
-function tone(f,t0,d,ty,v,f2){if(!snd)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AC)AC=new C();if(AC.state==='suspended')AC.resume();
+function tone(f,t0,d,ty,v,f2){if(!snd||!window.__pgOn())return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AC)AC=new C();if(AC.state==='suspended')AC.resume();
  const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(v||.12,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
 const arp=(a,ty,step,d,v)=>a.forEach((f,i)=>tone(f,i*step,d,ty,v));
@@ -5662,7 +5668,7 @@ const sbR=()=>{sb.textContent=snd?'🔊':'🔇'};sbR();
 sb.addEventListener('pointerdown',e=>e.stopPropagation());
 sb.addEventListener('click',e=>{e.stopPropagation();snd=!snd;try{localStorage.setItem('pg_snd',snd?'1':'0')}catch(_){}sbR();if(snd)coo()});
 /* ── reacción a las valoraciones de los chóferes ── */
-function rate(r,c){
+function rate(r,c){if(!window.__pgOn())return;
  r=Math.max(1,Math.min(5,r|0));const st='⭐'.repeat(r),b=document.createElement('div');
  b.className='pg-bn'+(r<=2?' bad':'');b.textContent='★'.repeat(r)+'☆'.repeat(5-r);box.appendChild(b);setTimeout(()=>b.remove(),2300);
  if(r>=4){pg.classList.add('hp');setTimeout(()=>pg.classList.remove('hp'),5000);hearts(r===5?10:5);
@@ -5772,7 +5778,7 @@ html[data-season="navidad"] .logo-mark::after{content:'';position:absolute;left:
 
 <div class="modal-overlay" id="modal-opciones"><div class="modal-box">
   <div class="modal-header">
-    <div class="modal-title-w"><div class="modal-icon">⚙</div><div class="modal-title">Opciones · <em>Temporada</em></div></div>
+    <div class="modal-title-w"><div class="modal-icon">⚙</div><div class="modal-title">Opciones · <em>Plumitas y temporada</em></div></div>
     <button class="btn-close" onclick="ssClose()">✕</button>
   </div>
   <div id="ss-lock" class="ss-pin">
@@ -5788,10 +5794,32 @@ html[data-season="navidad"] .logo-mark::after{content:'';position:absolute;left:
     <div class="ss-err" id="ss-err"></div>
   </div>
   <div id="ss-main" style="display:none">
+    <button type="button" class="ss-card" id="pg-sw" role="switch" aria-checked="false">
+      <span class="ss-sw" style="background:#FF660033;border:1px solid #FF660088">🐦</span><span><b>Plumitas</b><small></small></span><span class="pg-tg" aria-hidden="true"></span>
+    </button>
     <div class="ss-sub">Cambia solo el aspecto visual. No afecta a los datos ni a la operativa.</div>
     <div class="ss-grid" id="ss-grid"></div>
   </div>
 </div></div>
+<style>
+#pg-sw{width:100%;margin-bottom:14px}
+#pg-sw .pg-tg{margin-left:auto;flex-shrink:0;position:relative;width:48px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);transition:background .2s}
+#pg-sw .pg-tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+#pg-sw.act .pg-tg{background:var(--orange)}
+#pg-sw.act .pg-tg::after{left:23px}
+</style>
+<script>
+(function(){
+ var b=document.getElementById('pg-sw');if(!b||window.__DRV)return;
+ function on(){return document.documentElement.getAttribute('data-plumitas')==='on'}
+ function ui(){b.classList.toggle('act',on());b.setAttribute('aria-checked',String(on()));b.querySelector('small').textContent=on()?'Encendida · se muestra en el muelle':'Apagada · se trabaja sin la paloma'}
+ b.addEventListener('click',function(){
+  var v=!on();document.documentElement.setAttribute('data-plumitas',v?'on':'off');
+  try{localStorage.setItem('yb_plumitas',v?'1':'0')}catch(e){}
+  ui();if(v){try{window.__pgTick&&window.__pgTick()}catch(e){}}});
+ ui();
+})();
+</script>
 <div id="season-gnd"></div><div id="season-flash"></div><canvas id="season-fx"></canvas>
 
 <script>
